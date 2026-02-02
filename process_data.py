@@ -169,180 +169,6 @@
 # else:
 #     print("\n[ERROR] No se encontraron datos.")
 
-
-
-# import pandas as pd
-# import os
-# import glob
-
-# def clean_currency(value):
-#     if pd.isna(value):
-#         return 0.0
-#     val_str = str(value).strip()
-#     if '.' in val_str and ',' in val_str:
-#         val_str = val_str.replace('.', '').replace(',', '.')
-#     elif ',' in val_str:
-#         val_str = val_str.replace(',', '.')
-#     try:
-#         return float(val_str)
-#     except:
-#         return 0.0
-
-# # 1. Cargar las tasas de cambio
-# forex_path = 'Transactions/Copia de 2023 Budget FX Rates.xlsx'
-# forex_df = pd.read_excel(forex_path, skiprows=6)
-# forex_df.columns = forex_df.columns.str.strip()
-# forex_df['BUDGET RATE'] = forex_df['BUDGET RATE'].apply(clean_currency)
-
-# # --- MAPEO DE GEOGRAFÍA (ESTRICTO SEGÚN TU LISTA) ---
-# def get_geography(country):
-#     country_upper = str(country).upper().strip()
-    
-#     mapping = {
-#         'AMERICAS': [
-#             'ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 
-#             'USA', 'CANADA', 'VENEZUELA', 'GUYANA', 'PANAMA', 'COSTA RICA', 'BERMUDA',
-#             'DOMINICAN REPUBLIC', 'EL SALVADOR', 'GUATEMALA', 'HONDURAS', 'NICARAGUA', 
-#             'PARAGUAY', 'DOMINICA', 'TRINIDAD AND TOBAGO', 'JAMAICA', 'NETHERLANDS ANTILLES',
-#             'BELIZE', 'ARUBA', 'HAITI', 'CAYMAN ISLANDS', 'BAHAMAS', 'BOLIVIA', 'BARBADOS', 'SURINAME'
-#         ],
-#         'EUROPE': [
-#             'POLAND', 'RUSSIA', 'RUSSIAN FEDERATION', 'FRANCE', 'GERMANY', 'SPAIN', 'ITALY', 
-#             'UK', 'UNITED KINGDOM', 'CROATIA', 'NORWAY', 'ICELAND', 'SWITZERLAND', 'TURKEY',
-#             'UKRAINE', 'ALBANIA', 'CZECH REPUBLIC', 'BELARUS', 'ROMANIA', 'HUNGARY', 
-#             'DENMARK', 'BULGARIA', 'SWEDEN', 'CYPRUS', 'LATVIA', 'SERBIA'
-#         ],
-#         'ASIA': [
-#             'CHINA', 'TAIWAN, PROVINCE OF CHINA', 'TAIWAN', 'JAPAN', 'INDIA', 'AZERBAIJAN', 
-#             'HONG KONG', 'INDONESIA', 'KAZAKHSTAN', 'PAKISTAN', 'BANGLADESH', 'MACAU', 
-#             'NEPAL', 'SRI LANKA', 'KOREA, REPUBLIC OF', 'BRUNEI DARUSSALAM', 'MALDIVES', 
-#             'PHILIPPINES', 'VIET NAM', 'MALAYSIA', 'SINGAPORE', 'CAMBODIA', 'BHUTAN', 
-#             'MYANMAR', 'THAILAND', 'LAO PEOPLE S DEMOCRATIC REP'
-#         ],
-#         'AFRICA': [
-#             'GHANA', 'TANZANIA, UNITED REPUBLIC OF', 'TANZANIA', 'MADAGASCAR', 'UGANDA', 
-#             'SOUTH AFRICA', 'DJIBOUTI', 'RWANDA', 'TUNISIA', 'GAMBIA', 'MOROCCO', 
-#             'MOZAMBIQUE', 'NIGERIA', 'SUDAN', 'GUINEA', 'SAO TOME AND PRINCIPE', 'EGYPT', 
-#             'LIBERIA', 'NAMIBIA', 'ALGERIA', 'MAURITIUS', 'ETHIOPIA', 'ZIMBABWE', 
-#             'CENTRAL AFRICAN REPUBLIC', 'SIERRA LEONE', 'BURUNDI', 'MALAWI', 'CAPE VERDE', 
-#             'SOMALIA', 'KENYA', 'ANGOLA', 'BOTSWANA', 'SWAZILAND', 'MAURITANIA', 'ZAMBIA', 'SEYCHELLES', 'TOGO'
-#         ],
-#         'OCEANIA': [
-#             'SAMOA', 'FIJI', 'AUSTRALIA', 'NEW ZEALAND', 'VANUATU', 'FRENCH POLYNESIA', 
-#             'TONGA', 'PAPUA NEW GUINEA', 'SOLOMON ISLANDS'
-#         ],
-#         'MIDDLE EAST': [
-#             'KUWAIT', 'SAUDI ARABIA', 'OMAN', 'UAE', 'UNITED ARAB EMIRATES', 'QATAR', 
-#             'IRAQ', 'JORDAN', 'YEMEN', 'SYRIAN ARAB REPUBLIC', 'LEBANON', 
-#             'IRAN (ISLAMIC REPUBLIC OF)', 'BAHRAIN', 'ISRAEL', 'LYBYAN ARAB JAMAHIRIYA'
-#         ]
-#     }
-    
-#     for region, countries in mapping.items():
-#         if country_upper in countries:
-#             return region
-#     return 'OTHER'
-
-# # --- MENÚ INTERACTIVO ---
-# print("\n" + "="*60)
-# print("SISTEMA DE REPORTES REGIONAL FP&A - MARSH")
-# print("="*60)
-# print("1. Total transacciones por cliente y moneda (con USD)")
-# print("2. Reporte Países Latinoamericanos")
-# print("3. Conteo de registros por Cliente y Moneda")
-# print("4. Reporte Cumplimiento Q4-2025 (Rusia, Cuba, China, Venezuela)")
-# print("5. Reporte por Sección de Mercado y Geografía (Análisis Estratégico)")
-
-# opcion = input("\nSeleccione una opción (1-5): ")
-
-# # 2. Definición de rutas
-# all_files = []
-# if opcion == "4":
-#     # El trimestre 4 incluye Octubre, Noviembre y Diciembre
-#     meses_q4 = ['10 October', '11 November', '12 December']
-#     path_base = 'Transactions/transacciones/2024'
-#     for mes in meses_q4:
-#         ruta_mes = os.path.join(path_base, mes, "**/*.*")
-#         all_files.extend(glob.glob(ruta_mes, recursive=True))
-# else:
-#     # Para las demás opciones, revisamos toda la carpeta de transacciones
-#     path_general = 'Transactions'
-#     all_files = glob.glob(os.path.join(path_general, "**/*.*"), recursive=True)
-
-# # 3. Procesamiento
-# li = []
-# for filename in all_files:
-#     if "Copia de 2023 Budget FX Rates" in filename or "~$" in filename:
-#         continue
-#     try:
-#         if filename.endswith('.csv'):
-#             df = pd.read_csv(filename, index_col=None, header=0, sep=None, engine='python')
-#         elif filename.endswith('.xlsx'):
-#             df = pd.read_excel(filename, index_col=None, header=0)
-#         else:
-#             continue
-#         df.columns = df.columns.str.strip()
-#         if 'Transaction' in df.columns:
-#             df['Transaction'] = df['Transaction'].apply(clean_currency)
-#             li.append(df)
-#     except Exception as e:
-#         print(f"Error en {filename}: {e}")
-
-# # 4. Generación de reportes
-# if li:
-#     main_df = pd.concat(li, axis=0, ignore_index=True)
-#     final_df = main_df.merge(forex_df, left_on='Currency', right_on='CURR CODE')
-#     final_df['Total_USD'] = final_df['Transaction'] * final_df['BUDGET RATE']
-    
-#     # Nuevas Columnas: Sección de Mercado y Geografía
-#     final_df['Market_Section'] = final_df['Client'].astype(str).str[0]
-#     final_df['Geography'] = final_df['Country'].apply(get_geography)
-
-#     if opcion == "5":
-#         nombre_salida = 'Market_Section_and_Geography_Analysis.xlsx'
-#         resumen_strat = final_df.groupby(['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country']).agg({
-#             'Transaction': 'sum',
-#             'Total_USD': 'sum'
-#         }).reset_index()
-        
-#         column_order = ['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country', 'Transaction', 'Total_USD']
-#         resumen_strat[column_order].to_excel(nombre_salida, index=False)
-#         print(f"\n[ÉXITO] Reporte estratégico generado: {nombre_salida}")
-
-#     elif opcion == "1":
-#         column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-#         final_df.groupby(['Client', 'Currency', 'BUDGET RATE', 'Country']).agg({'Transaction': 'sum', 'Total_USD': 'sum'}).reset_index()[column_order].to_excel('Transactions_by_Client_USD.xlsx', index=False)
-#         print("\n[ÉXITO] Reporte 1 generado.")
-
-#     elif opcion == "2":
-#         nombre_salida = 'LatAm_Leaders_Filter.xlsx'
-#         paises_latam = ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'PARAGUAY', 'COSTA RICA', 'PANAMA', 'BOLIVIA', 'HONDURAS', 'NICARAGUA', 'EL SALVADOR', 'GUATEMALA', 'HAITI', 'DOMINICAN REPUBLIC']
-#         df_latam = final_df[final_df['Country'].str.upper().isin(paises_latam)].copy()
-#         column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-#         df_latam[column_order].to_excel(nombre_salida, index=False)
-#         print(f"\n[ÉXITO] Reporte LatAm generado: {nombre_salida}")
-
-#     elif opcion == "3":
-#         nombre_salida = 'Transaction_Count_Report.xlsx'
-#         resumen_conteo = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
-#         resumen_conteo.to_excel(nombre_salida, index=False)
-#         print(f"\n[ÉXITO] Reporte de conteo generado: {nombre_salida}")
-
-#     elif opcion == "4":
-#         nombre_salida = 'Compliance_Report_Q4_2025.xlsx'
-#         # Nota: La lista estricta incluye RUSSIAN FEDERATION. 
-#         # Filtramos por los países solicitados por Compliance
-#         paises_criticos = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
-#         df_compliance = final_df[final_df['Country'].str.upper().isin(paises_criticos)].copy()
-#         column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-#         df_compliance[column_order].to_excel(nombre_salida, index=False)
-#         print(f"\n[ÉXITO] Reporte de cumplimiento Q4 (Oct-Dec) generado: {nombre_salida}")
-
-# else:
-#     print("\n[ERROR] No se encontraron datos.")
-
-
-
 import pandas as pd
 import os
 import glob
@@ -355,39 +181,26 @@ def clean_currency(value):
     if pd.isna(value):
         return 0.0
     
-    # Convertir a string y limpiar
-    val_str = str(value).strip()
+    val_str = str(value).strip().replace(' ', '')
     
-    # Remover espacios en blanco
-    val_str = val_str.replace(' ', '')
-    
-    # Manejar casos especiales
     if val_str == '' or val_str.lower() in ['nan', 'none', 'null']:
         return 0.0
     
-    # Si ya es un número válido
     try:
         return float(val_str)
     except:
         pass
     
-    # Manejar formatos europeos (1.234,56) y americanos (1,234.56)
     if '.' in val_str and ',' in val_str:
-        # Determinar cuál es el separador decimal
         last_dot = val_str.rfind('.')
         last_comma = val_str.rfind(',')
-        
         if last_comma > last_dot:
-            # Formato europeo: 1.234,56
             val_str = val_str.replace('.', '').replace(',', '.')
         else:
-            # Formato americano: 1,234.56
             val_str = val_str.replace(',', '')
     elif ',' in val_str:
-        # Solo comas - probablemente separador decimal europeo
         val_str = val_str.replace(',', '.')
     
-    # Remover cualquier carácter no numérico excepto punto y signo negativo
     cleaned = ''
     has_dot = False
     for char in val_str:
@@ -406,301 +219,376 @@ def clean_currency(value):
 
 def get_geography(country):
     country_upper = str(country).upper().strip()
-    
     mapping = {
-        'AMERICAS': [
-            'ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 
-            'USA', 'CANADA', 'VENEZUELA', 'GUYANA', 'PANAMA', 'COSTA RICA', 'BERMUDA',
-            'DOMINICAN REPUBLIC', 'EL SALVADOR', 'GUATEMALA', 'HONDURAS', 'NICARAGUA', 
-            'PARAGUAY', 'DOMINICA', 'TRINIDAD AND TOBAGO', 'JAMAICA', 'NETHERLANDS ANTILLES',
-            'BELIZE', 'ARUBA', 'HAITI', 'CAYMAN ISLANDS', 'BAHAMAS', 'BOLIVIA', 'BARBADOS', 'SURINAME'
-        ],
-        'EUROPE': [
-            'POLAND', 'RUSSIA', 'RUSSIAN FEDERATION', 'FRANCE', 'GERMANY', 'SPAIN', 'ITALY', 
-            'UK', 'UNITED KINGDOM', 'CROATIA', 'NORWAY', 'ICELAND', 'SWITZERLAND', 'TURKEY',
-            'UKRAINE', 'ALBANIA', 'CZECH REPUBLIC', 'BELARUS', 'ROMANIA', 'HUNGARY', 
-            'DENMARK', 'BULGARIA', 'SWEDEN', 'CYPRUS', 'LATVIA', 'SERBIA'
-        ],
-        'ASIA': [
-            'CHINA', 'TAIWAN, PROVINCE OF CHINA', 'TAIWAN', 'JAPAN', 'INDIA', 'AZERBAIJAN', 
-            'HONG KONG', 'INDONESIA', 'KAZAKHSTAN', 'PAKISTAN', 'BANGLADESH', 'MACAU', 
-            'NEPAL', 'SRI LANKA', 'KOREA, REPUBLIC OF', 'BRUNEI DARUSSALAM', 'MALDIVES', 
-            'PHILIPPINES', 'VIET NAM', 'MALAYSIA', 'SINGAPORE', 'CAMBODIA', 'BHUTAN', 
-            'MYANMAR', 'THAILAND', 'LAO PEOPLE S DEMOCRATIC REP'
-        ],
-        'AFRICA': [
-            'GHANA', 'TANZANIA, UNITED REPUBLIC OF', 'TANZANIA', 'MADAGASCAR', 'UGANDA', 
-            'SOUTH AFRICA', 'DJIBOUTI', 'RWANDA', 'TUNISIA', 'GAMBIA', 'MOROCCO', 
-            'MOZAMBIQUE', 'NIGERIA', 'SUDAN', 'GUINEA', 'SAO TOME AND PRINCIPE', 'EGYPT', 
-            'LIBERIA', 'NAMIBIA', 'ALGERIA', 'MAURITIUS', 'ETHIOPIA', 'ZIMBABWE', 
-            'CENTRAL AFRICAN REPUBLIC', 'SIERRA LEONE', 'BURUNDI', 'MALAWI', 'CAPE VERDE', 
-            'SOMALIA', 'KENYA', 'ANGOLA', 'BOTSWANA', 'SWAZILAND', 'MAURITANIA', 'ZAMBIA', 'SEYCHELLES', 'TOGO'
-        ],
-        'OCEANIA': [
-            'SAMOA', 'FIJI', 'AUSTRALIA', 'NEW ZEALAND', 'VANUATU', 'FRENCH POLYNESIA', 
-            'TONGA', 'PAPUA NEW GUINEA', 'SOLOMON ISLANDS'
-        ],
-        'MIDDLE EAST': [
-            'KUWAIT', 'SAUDI ARABIA', 'OMAN', 'UAE', 'UNITED ARAB EMIRATES', 'QATAR', 
-            'IRAQ', 'JORDAN', 'YEMEN', 'SYRIAN ARAB REPUBLIC', 'LEBANON', 
-            'IRAN (ISLAMIC REPUBLIC OF)', 'BAHRAIN', 'ISRAEL', 'LYBYAN ARAB JAMAHIRIYA'
-        ]
+        'AMERICAS': ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'USA', 'CANADA', 'VENEZUELA', 'GUYANA', 'PANAMA', 'COSTA RICA', 'BERMUDA', 'DOMINICAN REPUBLIC', 'EL SALVADOR', 'GUATEMALA', 'HONDURAS', 'NICARAGUA', 'PARAGUAY', 'DOMINICA', 'TRINIDAD AND TOBAGO', 'JAMAICA', 'NETHERLANDS ANTILLES', 'BELIZE', 'ARUBA', 'HAITI', 'CAYMAN ISLANDS', 'BAHAMAS', 'BOLIVIA', 'BARBADOS', 'SURINAME'],
+        'EUROPE': ['POLAND', 'RUSSIA', 'RUSSIAN FEDERATION', 'FRANCE', 'GERMANY', 'SPAIN', 'ITALY', 'UK', 'UNITED KINGDOM', 'CROATIA', 'NORWAY', 'ICELAND', 'SWITZERLAND', 'TURKEY', 'UKRAINE', 'ALBANIA', 'CZECH REPUBLIC', 'BELARUS', 'ROMANIA', 'HUNGARY', 'DENMARK', 'BULGARIA', 'SWEDEN', 'CYPRUS', 'LATVIA', 'SERBIA'],
+        'ASIA': ['CHINA', 'TAIWAN, PROVINCE OF CHINA', 'TAIWAN', 'JAPAN', 'INDIA', 'AZERBAIJAN', 'HONG KONG', 'INDONESIA', 'KAZAKHSTAN', 'PAKISTAN', 'BANGLADESH', 'MACAU', 'NEPAL', 'SRI LANKA', 'KOREA, REPUBLIC OF', 'BRUNEI DARUSSALAM', 'MALDIVES', 'PHILIPPINES', 'VIET NAM', 'MALAYSIA', 'SINGAPORE', 'CAMBODIA', 'BHUTAN', 'MYANMAR', 'THAILAND', 'LAO PEOPLE S DEMOCRATIC REP'],
+        'AFRICA': ['GHANA', 'TANZANIA, UNITED REPUBLIC OF', 'TANZANIA', 'MADAGASCAR', 'UGANDA', 'SOUTH AFRICA', 'DJIBOUTI', 'RWANDA', 'TUNISIA', 'GAMBIA', 'MOROCCO', 'MOZAMBIQUE', 'NIGERIA', 'SUDAN', 'GUINEA', 'SAO TOME AND PRINCIPE', 'EGYPT', 'LIBERIA', 'NAMIBIA', 'ALGERIA', 'MAURITIUS', 'ETHIOPIA', 'ZIMBABWE', 'CENTRAL AFRICAN REPUBLIC', 'SIERRA LEONE', 'BURUNDI', 'MALAWI', 'CAPE VERDE', 'SOMALIA', 'KENYA', 'ANGOLA', 'BOTSWANA', 'SWAZILAND', 'MAURITANIA', 'ZAMBIA', 'SEYCHELLES', 'TOGO'],
+        'OCEANIA': ['SAMOA', 'FIJI', 'AUSTRALIA', 'NEW ZEALAND', 'VANUATU', 'FRENCH POLYNESIA', 'TONGA', 'PAPUA NEW GUINEA', 'SOLOMON ISLANDS'],
+        'MIDDLE EAST': ['KUWAIT', 'SAUDI ARABIA', 'OMAN', 'UAE', 'UNITED ARAB EMIRATES', 'QATAR', 'IRAQ', 'JORDAN', 'YEMEN', 'SYRIAN ARAB REPUBLIC', 'LEBANON', 'IRAN (ISLAMIC REPUBLIC OF)', 'BAHRAIN', 'ISRAEL', 'LYBYAN ARAB JAMAHIRIYA']
     }
-    
     for region, countries in mapping.items():
         if country_upper in countries:
             return region
     return 'OTHER'
 
-class MonthSelectorGUI:
+def save_with_format(df, filename, sheet_name, header_color='4472C4'):
+    """Guarda DataFrame con formato profesional"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+    from openpyxl.utils.dataframe import dataframe_to_rows
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = sheet_name
+    
+    header_font = Font(name='Calibri', size=11, bold=True, color='FFFFFF')
+    header_fill = PatternFill(start_color=header_color, end_color=header_color, fill_type='solid')
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    cell_alignment = Alignment(horizontal='left', vertical='center')
+    number_alignment = Alignment(horizontal='right', vertical='center')
+    border_style = Border(
+        left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'),
+        top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')
+    )
+    alt_fill = PatternFill(start_color='F2F2F2', end_color='F2F2F2', fill_type='solid')
+    
+    num_cols = [i for i, col in enumerate(df.columns, 1) if 'RATE' in col.upper() or 'TRANSACTION' in col.upper() or 'USD' in col.upper() or 'NUMBER' in col.upper()]
+    
+    for r_idx, row in enumerate(dataframe_to_rows(df, index=False, header=True), 1):
+        for c_idx, value in enumerate(row, 1):
+            cell = ws.cell(row=r_idx, column=c_idx, value=value)
+            cell.border = border_style
+            
+            if r_idx == 1:
+                cell.font = header_font
+                cell.fill = header_fill
+                cell.alignment = header_alignment
+            else:
+                if c_idx in num_cols:
+                    cell.alignment = number_alignment
+                    if 'RATE' not in df.columns[c_idx-1].upper():
+                        cell.number_format = '#,##0.00'
+                else:
+                    cell.alignment = cell_alignment
+                if r_idx % 2 == 0:
+                    cell.fill = alt_fill
+    
+    for col_idx in range(1, len(df.columns) + 1):
+        max_length = max(len(str(cell.value)) for cell in ws[chr(64 + col_idx)] if cell.value)
+        ws.column_dimensions[chr(64 + col_idx)].width = min(max_length + 2, 50)
+    
+    ws.auto_filter.ref = ws.dimensions
+    ws.freeze_panes = 'A2'
+    wb.save(filename)
+
+class MainMenuGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Selector de Mes - Reporte FP&A")
-        self.root.geometry("600x400")
+        self.root.title("Sistema de Reportes FP&A - MARSH")
+        self.root.geometry("700x650")
         self.root.configure(bg='#f0f0f0')
         
-        # Variables
-        self.selected_months = []
-        self.year_var = tk.StringVar(value="2024")
-        
-        # Estilo
         style = ttk.Style()
         style.theme_use('clam')
         
-        # Header
-        header = tk.Label(root, text="📊 Reporte Total Transacciones por Cliente", 
+        header = tk.Label(root, text="📊 Sistema de Reportes Regional FP&A", 
+                         font=('Arial', 18, 'bold'), bg='#2c3e50', fg='white', pady=20)
+        header.pack(fill='x')
+        
+        main_frame = tk.Frame(root, bg='#f0f0f0', padx=30, pady=30)
+        main_frame.pack(fill='both', expand=True)
+        
+        tk.Label(main_frame, text="Selecciona el tipo de reporte:", 
+                font=('Arial', 12, 'bold'), bg='#f0f0f0').pack(pady=(0, 20))
+        
+        self.create_option_button(main_frame, "📈 Opción 1: Transacciones por Cliente y Moneda", 
+            "Reporte general con selección de meses específicos", "#4472C4", lambda: self.open_selector(1))
+        self.create_option_button(main_frame, "🌎 Opción 2: Países Latinoamericanos",
+            "Filtrado de transacciones para LatAm", "#4472C4", lambda: self.open_selector(2))
+        self.create_option_button(main_frame, "📊 Opción 3: Conteo de Transacciones",
+            "Resumen de conteo por cliente y moneda", "#4472C4", lambda: self.open_selector(3))
+        self.create_option_button(main_frame, "⚠️ Opción 4: Reporte de Cumplimiento Q4",
+            "Rusia, Cuba, China, Venezuela", "#C00000", lambda: self.open_selector(4))
+        self.create_option_button(main_frame, "🎯 Opción 5: Análisis por Mercado y Geografía",
+            "Reporte estratégico con Market Section", "#70AD47", lambda: self.open_selector(5))
+        
+        footer = tk.Label(main_frame, text="Todos los reportes se generan con formato profesional • Selector de meses en todas las opciones",
+            font=('Arial', 9, 'italic'), bg='#f0f0f0', fg='#7f8c8d')
+        footer.pack(side='bottom', pady=10)
+    
+    def create_option_button(self, parent, title, subtitle, color, command):
+        frame = tk.Frame(parent, bg='white', relief='solid', borderwidth=1)
+        frame.pack(fill='x', pady=8)
+        
+        color_bar = tk.Frame(frame, bg=color, width=8)
+        color_bar.pack(side='left', fill='y')
+        
+        content = tk.Frame(frame, bg='white')
+        content.pack(side='left', fill='both', expand=True, padx=15, pady=12)
+        
+        tk.Label(content, text=title, font=('Arial', 11, 'bold'), bg='white', anchor='w').pack(anchor='w')
+        tk.Label(content, text=subtitle, font=('Arial', 9), bg='white', fg='#7f8c8d', anchor='w').pack(anchor='w')
+        
+        btn_frame = tk.Frame(frame, bg='white')
+        btn_frame.pack(side='right', padx=10)
+        
+        tk.Button(btn_frame, text="Generar →", command=command, bg=color, fg='white', 
+                 font=('Arial', 10, 'bold'), padx=20, pady=8, relief='flat', cursor='hand2').pack()
+    
+    def open_selector(self, option):
+        MonthSelectorWindow(self.root, option)
+
+class MonthSelectorWindow:
+    def __init__(self, parent, option):
+        self.option = option
+        self.window = tk.Toplevel(parent)
+        
+        titles = {
+            1: "📈 Transacciones por Cliente y Moneda",
+            2: "🌎 Países Latinoamericanos",
+            3: "📊 Conteo de Transacciones",
+            4: "⚠️ Reporte de Cumplimiento",
+            5: "🎯 Análisis por Mercado y Geografía"
+        }
+        
+        self.window.title(f"Selector de Meses - Opción {option}")
+        self.window.geometry("600x500")
+        self.window.configure(bg='#f0f0f0')
+        self.year_var = tk.StringVar(value="2024")
+        
+        header = tk.Label(self.window, text=titles[option], 
                          font=('Arial', 16, 'bold'), bg='#2c3e50', fg='white', pady=15)
         header.pack(fill='x')
         
-        # Frame principal
-        main_frame = tk.Frame(root, bg='#f0f0f0', padx=20, pady=20)
+        main_frame = tk.Frame(self.window, bg='#f0f0f0', padx=20, pady=20)
         main_frame.pack(fill='both', expand=True)
         
-        # Selector de año
         year_frame = tk.Frame(main_frame, bg='#f0f0f0')
         year_frame.pack(pady=10)
         tk.Label(year_frame, text="Año:", font=('Arial', 11), bg='#f0f0f0').pack(side='left', padx=5)
-        year_combo = ttk.Combobox(year_frame, textvariable=self.year_var, 
-                                  values=['2023', '2024', '2025'], state='readonly', width=10)
-        year_combo.pack(side='left')
+        ttk.Combobox(year_frame, textvariable=self.year_var, values=['2023', '2024', '2025'], 
+                    state='readonly', width=10).pack(side='left')
         
-        # Instrucciones
         tk.Label(main_frame, text="Selecciona los meses para el reporte:", 
                 font=('Arial', 11), bg='#f0f0f0').pack(pady=(10, 5))
         
-        # Frame para los meses
         months_frame = tk.Frame(main_frame, bg='white', relief='solid', borderwidth=1)
         months_frame.pack(pady=10, fill='both', expand=True)
         
-        # Meses disponibles
-        self.months = [
-            ('01 January', 'Enero'), ('02 February', 'Febrero'), ('03 March', 'Marzo'),
+        self.months = [('01 January', 'Enero'), ('02 February', 'Febrero'), ('03 March', 'Marzo'),
             ('04 April', 'Abril'), ('05 May', 'Mayo'), ('06 June', 'Junio'),
             ('07 July', 'Julio'), ('08 August', 'Agosto'), ('09 September', 'Septiembre'),
-            ('10 October', 'Octubre'), ('11 November', 'Noviembre'), ('12 December', 'Diciembre')
-        ]
+            ('10 October', 'Octubre'), ('11 November', 'Noviembre'), ('12 December', 'Diciembre')]
         
         self.checkbuttons = {}
-        
-        # Crear checkboxes en 3 columnas
         for i, (folder_name, display_name) in enumerate(self.months):
-            row = i // 3
-            col = i % 3
-            
             var = tk.BooleanVar()
             cb = tk.Checkbutton(months_frame, text=display_name, variable=var,
                               font=('Arial', 10), bg='white', padx=10, pady=5)
-            cb.grid(row=row, column=col, sticky='w', padx=15, pady=5)
+            cb.grid(row=i//3, column=i%3, sticky='w', padx=15, pady=5)
             self.checkbuttons[folder_name] = var
         
-        # Botones de selección rápida
         quick_frame = tk.Frame(main_frame, bg='#f0f0f0')
         quick_frame.pack(pady=10)
-        
-        tk.Button(quick_frame, text="✓ Seleccionar Todos", command=self.select_all,
+        tk.Button(quick_frame, text="✓ Seleccionar Todos", command=lambda: [v.set(True) for v in self.checkbuttons.values()],
                  bg='#3498db', fg='white', padx=10, pady=5, relief='flat').pack(side='left', padx=5)
-        tk.Button(quick_frame, text="✗ Deseleccionar Todos", command=self.deselect_all,
+        tk.Button(quick_frame, text="✗ Deseleccionar Todos", command=lambda: [v.set(False) for v in self.checkbuttons.values()],
                  bg='#95a5a6', fg='white', padx=10, pady=5, relief='flat').pack(side='left', padx=5)
         
-        # Botón generar
-        tk.Button(main_frame, text="🚀 Generar Reporte", command=self.generate_report,
-                 bg='#27ae60', fg='white', font=('Arial', 12, 'bold'), 
-                 padx=30, pady=10, relief='flat').pack(pady=20)
-        
-    def select_all(self):
-        for var in self.checkbuttons.values():
-            var.set(True)
-    
-    def deselect_all(self):
-        for var in self.checkbuttons.values():
-            var.set(False)
+        button_frame = tk.Frame(main_frame, bg='#f0f0f0')
+        button_frame.pack(pady=15)
+        tk.Button(button_frame, text="← Volver", command=self.window.destroy,
+                 bg='#95a5a6', fg='white', font=('Arial', 10), padx=20, pady=10, relief='flat').pack(side='left', padx=5)
+        tk.Button(button_frame, text="🚀 Generar Reporte", command=self.generate_report,
+                 bg='#27ae60', fg='white', font=('Arial', 12, 'bold'), padx=30, pady=10, relief='flat').pack(side='left', padx=5)
     
     def generate_report(self):
-        # Obtener meses seleccionados
         selected = [month for month, var in self.checkbuttons.items() if var.get()]
-        
         if not selected:
             messagebox.showwarning("Advertencia", "Por favor selecciona al menos un mes")
             return
-        
         year = self.year_var.get()
-        
+        parent = self.window.master
+        self.window.destroy()
+        parent.withdraw()
+        generate_report(parent, self.option, selected, year)
+
+def generate_report(parent, option, selected_months, year):
+    # Imprimir en consola
+    print("\n" + "="*60)
+    print("⏳ GENERANDO REPORTE - POR FAVOR ESPERE")
+    print("="*60)
+    
+    # Crear ventana de progreso
+    progress_window = tk.Toplevel(parent)
+    progress_window.title("Procesando...")
+    progress_window.geometry("450x180")
+    progress_window.configure(bg='#f0f0f0')
+    progress_window.transient(parent)
+    progress_window.grab_set()
+    
+    # Centrar ventana
+    progress_window.update_idletasks()
+    x = (progress_window.winfo_screenwidth() // 2) - (450 // 2)
+    y = (progress_window.winfo_screenheight() // 2) - (180 // 2)
+    progress_window.geometry(f'450x180+{x}+{y}')
+    
+    # Contenido
+    tk.Label(progress_window, text="⏳ Generando Reporte", 
+             font=('Arial', 16, 'bold'), bg='#f0f0f0', fg='#2c3e50').pack(pady=20)
+    
+    status_label = tk.Label(progress_window, text="Iniciando proceso...", 
+                           font=('Arial', 11), bg='#f0f0f0', fg='#7f8c8d')
+    status_label.pack(pady=10)
+    
+    # Barra de progreso animada
+    progress_bar = ttk.Progressbar(progress_window, mode='indeterminate', length=350)
+    progress_bar.pack(pady=15)
+    progress_bar.start(10)
+    
+    def do_work():
         try:
-            # Cargar tasas de cambio
-            forex_path = 'Transactions/Copia de 2023 Budget FX Rates.xlsx'
-            if not os.path.exists(forex_path):
-                messagebox.showerror("Error", f"No se encontró el archivo: {forex_path}")
-                return
+            print("📂 Cargando tasas de cambio...")
+            status_label.config(text="📂 Cargando tasas de cambio...")
+            progress_window.update()
+            forex_df = load_forex()
+            print("   ✓ Tasas cargadas correctamente\n")
             
-            try:
-                forex_df = pd.read_excel(forex_path, skiprows=6)
-                forex_df.columns = forex_df.columns.str.strip()
-                
-                # Debug: Guardar valores originales antes de limpiar
-                forex_df['ORIGINAL_RATE'] = forex_df['BUDGET RATE'].copy()
-                
-                # Limpiar BUDGET RATE con mejor manejo de errores
-                forex_df['BUDGET RATE'] = forex_df['BUDGET RATE'].apply(clean_currency)
-                
-                # Verificar que no hay valores 0 problemáticos
-                if (forex_df['BUDGET RATE'] == 0).any():
-                    problematic = forex_df[forex_df['BUDGET RATE'] == 0][['CURR CODE', 'ORIGINAL_RATE', 'BUDGET RATE']]
-                    # Guardar para debug
-                    problematic.to_excel('debug_forex_errors.xlsx', index=False)
-                    
-                    messagebox.showerror("Error en Tasas de Cambio", 
-                        f"Encontré {len(problematic)} monedas con tasas inválidas.\n\n"
-                        f"Se guardó el detalle en: debug_forex_errors.xlsx\n\n"
-                        f"Por favor revisa y corrige el archivo:\n{forex_path}")
-                    return
-                
-                # Eliminar columna de debug
-                forex_df = forex_df.drop('ORIGINAL_RATE', axis=1)
-                    
-            except Exception as e:
-                messagebox.showerror("Error al cargar tasas", 
-                    f"No se pudo cargar el archivo de tasas de cambio:\n\n{str(e)}")
-                return
-            
-            # Buscar archivos en los meses seleccionados
-            all_files = []
-            path_base = f'Transactions/transacciones/{year}'
-            
-            for mes in selected:
-                ruta_mes = os.path.join(path_base, mes, "**/*.*")
-                files = glob.glob(ruta_mes, recursive=True)
-                all_files.extend(files)
+            print("🔍 Buscando archivos en los meses seleccionados...")
+            status_label.config(text="🔍 Buscando archivos en los meses seleccionados...")
+            progress_window.update()
+            all_files = get_files_for_months(selected_months, year)
             
             if not all_files:
-                messagebox.showwarning("Advertencia", 
-                    f"No se encontraron archivos en:\n{path_base}\nMeses: {', '.join(selected)}")
+                progress_window.destroy()
+                print("   ✗ No se encontraron archivos\n")
+                print("="*60 + "\n")
+                messagebox.showwarning("Advertencia", "No se encontraron archivos en los meses seleccionados")
+                parent.deiconify()
                 return
             
-            # Procesar archivos
-            li = []
-            archivos_procesados = 0
-            archivos_crudos = 0
+            print(f"   ✓ {len(all_files)} archivos encontrados\n")
             
-            for filename in all_files:
-                if "Copia de 2023 Budget FX Rates" in filename or "~$" in filename:
-                    continue
-                try:
-                    if filename.endswith('.csv'):
-                        df = pd.read_csv(filename, index_col=None, header=0, sep=None, engine='python')
-                    elif filename.endswith('.xlsx'):
-                        df = pd.read_excel(filename, index_col=None, header=0)
-                    else:
-                        continue
-                    
-                    df.columns = df.columns.str.strip()
-                    
-                    # IMPORTANTE: Solo procesar archivos que NO tienen BUDGET RATE 
-                    # (archivos crudos, no reportes ya procesados)
-                    if 'BUDGET RATE' in df.columns or 'Total_USD' in df.columns:
-                        archivos_procesados += 1
-                        continue  # Saltar este archivo
-                    
-                    if 'Transaction' in df.columns:
-                        df['Transaction'] = df['Transaction'].apply(clean_currency)
-                        archivos_crudos += 1
-                        li.append(df)
-                except Exception as e:
-                    print(f"Error en {filename}: {e}")
+            print(f"📊 Procesando {len(all_files)} archivos...")
+            status_label.config(text=f"📊 Procesando {len(all_files)} archivos encontrados...")
+            progress_window.update()
+            li, stats = process_files(all_files)
             
             if not li:
-                messagebox.showwarning("Advertencia", 
-                    f"No se encontraron archivos de transacciones CRUDOS.\n\n"
-                    f"Archivos encontrados: {len(all_files)}\n"
-                    f"Archivos ya procesados (ignorados): {archivos_procesados}\n"
-                    f"Archivos crudos procesables: {archivos_crudos}\n\n"
-                    f"Verifica que la carpeta contenga archivos originales de transacciones,\n"
-                    f"no reportes previamente generados.")
+                progress_window.destroy()
+                print(f"   ✗ No se encontraron archivos crudos")
+                print(f"   ⚠  Ignorados (ya procesados): {stats['procesados']}\n")
+                print("="*60 + "\n")
+                messagebox.showwarning("Advertencia", f"No se encontraron archivos crudos.\n\nArchivos ya procesados (ignorados): {stats['procesados']}")
+                parent.deiconify()
                 return
             
-            # Generar reporte
+            print(f"   ✓ Archivos procesados: {stats['crudos']}")
+            print(f"   ⏭  Archivos ignorados: {stats['procesados']}\n")
+            
+            print("🔄 Combinando datos y calculando totales...")
+            status_label.config(text="🔄 Combinando datos y calculando totales...")
+            progress_window.update()
             main_df = pd.concat(li, axis=0, ignore_index=True)
             final_df = main_df.merge(forex_df, left_on='Currency', right_on='CURR CODE')
             final_df['Total_USD'] = final_df['Transaction'] * final_df['BUDGET RATE']
+            print(f"   ✓ Total registros: {len(final_df):,}\n")
             
-            # Guardar resultado
-            column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-            output_filename = f'Transactions_by_Client_USD_{year}_{"_".join([m.split()[0] for m in selected])}.xlsx'
+            print("✨ Aplicando formato profesional al Excel...")
+            status_label.config(text="✨ Aplicando formato profesional al Excel...")
+            progress_window.update()
             
-            final_df.groupby(['Client', 'Currency', 'BUDGET RATE', 'Country']).agg({
-                'Transaction': 'sum', 
-                'Total_USD': 'sum'
-            }).reset_index()[column_order].to_excel(output_filename, index=False)
+            if option == 1:
+                column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
+                grouped_df = final_df.groupby(['Client', 'Currency', 'BUDGET RATE', 'Country']).agg({
+                    'Transaction': 'sum', 'Total_USD': 'sum'
+                }).reset_index()[column_order]
+                output_filename = f'Transactions_by_Client_USD_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                save_with_format(grouped_df, output_filename, "Transactions by Client")
+                msg = "Reporte de transacciones generado"
+            
+            elif option == 2:
+                paises_latam = ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'PARAGUAY', 'COSTA RICA', 'PANAMA', 'BOLIVIA', 'HONDURAS', 'NICARAGUA', 'EL SALVADOR', 'GUATEMALA', 'HAITI', 'DOMINICAN REPUBLIC']
+                df_final = final_df[final_df['Country'].str.upper().isin(paises_latam)].copy()
+                column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
+                output_filename = f'LatAm_Leaders_Filter_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                save_with_format(df_final[column_order], output_filename, 'LatAm Leaders')
+                msg = "Reporte LatAm generado"
+            
+            elif option == 3:
+                df_final = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
+                output_filename = f'Transaction_Count_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                save_with_format(df_final, output_filename, 'Transaction Count')
+                msg = "Reporte de conteo generado"
+            
+            elif option == 4:
+                paises_criticos = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
+                df_final = final_df[final_df['Country'].str.upper().isin(paises_criticos)].copy()
+                column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
+                output_filename = f'Compliance_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                save_with_format(df_final[column_order], output_filename, 'Compliance Q4', 'C00000')
+                msg = "Reporte de cumplimiento generado"
+            
+            elif option == 5:
+                final_df['Market_Section'] = final_df['Client'].astype(str).str[0]
+                final_df['Geography'] = final_df['Country'].apply(get_geography)
+                df_final = final_df.groupby(['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country']).agg({
+                    'Transaction': 'sum', 'Total_USD': 'sum'
+                }).reset_index()
+                column_order = ['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country', 'Transaction', 'Total_USD']
+                output_filename = f'Market_Section_and_Geography_Analysis_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                save_with_format(df_final[column_order], output_filename, 'Market Analysis', '70AD47')
+                msg = "Reporte estratégico generado"
+            
+            print("💾 Guardando archivo Excel...")
+            status_label.config(text="💾 Guardando archivo Excel...")
+            progress_window.update()
+            
+            progress_window.destroy()
+            
+            print("\n" + "="*60)
+            print(f"✅ {msg.upper()}")
+            print(f"📄 Archivo: {output_filename}")
+            print(f"📊 Archivos procesados: {stats['crudos']}")
+            print(f"📈 Total registros: {len(final_df):,}")
+            print("="*60 + "\n")
             
             messagebox.showinfo("¡Éxito!", 
-                f"✅ Reporte generado exitosamente:\n\n{output_filename}\n\n"
-                f"Archivos procesados: {archivos_crudos}\n"
-                f"Archivos ignorados (ya procesados): {archivos_procesados}\n"
-                f"Total de registros: {len(final_df):,}")
-            
+                f"✅ {msg}\n\n"
+                f"📄 Archivo: {output_filename}\n"
+                f"📊 Archivos procesados: {stats['crudos']}\n"
+                f"📈 Total de registros: {len(final_df):,}")
+        
         except Exception as e:
+            progress_window.destroy()
+            print(f"\n❌ ERROR: {str(e)}\n")
             messagebox.showerror("Error", f"Ocurrió un error:\n\n{str(e)}")
+        finally:
+            parent.deiconify()
+    
+    progress_window.after(100, do_work)
 
-def run_console_mode():
-    """Modo consola para opciones 2-5"""
-    
-    print("\n" + "="*60)
-    print("SISTEMA DE REPORTES REGIONAL FP&A - MARSH")
-    print("="*60)
-    print("1. Total transacciones por cliente y moneda (con USD) - [GUI]")
-    print("2. Reporte Países Latinoamericanos")
-    print("3. Conteo de registros por Cliente y Moneda")
-    print("4. Reporte Cumplimiento Q4-2025 (Rusia, Cuba, China, Venezuela)")
-    print("5. Reporte por Sección de Mercado y Geografía (Análisis Estratégico)")
-    
-    opcion = input("\nSeleccione una opción (1-5): ")
-    
-    if opcion == "1":
-        # Lanzar GUI
-        root = tk.Tk()
-        app = MonthSelectorGUI(root)
-        root.mainloop()
-        return
-    
-    # Para opciones 2-5, ejecutar código original
+def load_forex():
     forex_path = 'Transactions/Copia de 2023 Budget FX Rates.xlsx'
+    if not os.path.exists(forex_path):
+        raise FileNotFoundError(f"No se encontró: {forex_path}")
     forex_df = pd.read_excel(forex_path, skiprows=6)
     forex_df.columns = forex_df.columns.str.strip()
     forex_df['BUDGET RATE'] = forex_df['BUDGET RATE'].apply(clean_currency)
-    
+    return forex_df
+
+def get_files_for_months(months, year):
     all_files = []
-    if opcion == "4":
-        meses_q4 = ['10 October', '11 November', '12 December']
-        path_base = 'Transactions/transacciones/2024'
-        for mes in meses_q4:
-            ruta_mes = os.path.join(path_base, mes, "**/*.*")
-            all_files.extend(glob.glob(ruta_mes, recursive=True))
-    else:
-        path_general = 'Transactions'
-        all_files = glob.glob(os.path.join(path_general, "**/*.*"), recursive=True)
-    
+    for mes in months:
+        ruta = os.path.join(f'Transactions/transacciones/{year}', mes, "**/*.*")
+        all_files.extend(glob.glob(ruta, recursive=True))
+    return all_files
+
+def process_files(all_files):
     li = []
-    archivos_procesados = 0
-    archivos_crudos = 0
+    procesados = 0
+    crudos = 0
     
     for filename in all_files:
         if "Copia de 2023 Budget FX Rates" in filename or "~$" in filename:
@@ -715,64 +603,20 @@ def run_console_mode():
             
             df.columns = df.columns.str.strip()
             
-            # Solo procesar archivos crudos (sin BUDGET RATE o Total_USD)
             if 'BUDGET RATE' in df.columns or 'Total_USD' in df.columns:
-                archivos_procesados += 1
+                procesados += 1
                 continue
             
             if 'Transaction' in df.columns:
                 df['Transaction'] = df['Transaction'].apply(clean_currency)
-                archivos_crudos += 1
+                crudos += 1
                 li.append(df)
-        except Exception as e:
-            print(f"Error en {filename}: {e}")
+        except:
+            pass
     
-    print(f"\nArchivos analizados:")
-    print(f"  - Archivos crudos procesados: {archivos_crudos}")
-    print(f"  - Archivos ya procesados (ignorados): {archivos_procesados}")
-    
-    if li:
-        main_df = pd.concat(li, axis=0, ignore_index=True)
-        final_df = main_df.merge(forex_df, left_on='Currency', right_on='CURR CODE')
-        final_df['Total_USD'] = final_df['Transaction'] * final_df['BUDGET RATE']
-        
-        final_df['Market_Section'] = final_df['Client'].astype(str).str[0]
-        final_df['Geography'] = final_df['Country'].apply(get_geography)
-        
-        if opcion == "5":
-            nombre_salida = 'Market_Section_and_Geography_Analysis.xlsx'
-            resumen_strat = final_df.groupby(['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country']).agg({
-                'Transaction': 'sum',
-                'Total_USD': 'sum'
-            }).reset_index()
-            
-            column_order = ['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country', 'Transaction', 'Total_USD']
-            resumen_strat[column_order].to_excel(nombre_salida, index=False)
-            print(f"\n[ÉXITO] Reporte estratégico generado: {nombre_salida}")
-        
-        elif opcion == "2":
-            nombre_salida = 'LatAm_Leaders_Filter.xlsx'
-            paises_latam = ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'PARAGUAY', 'COSTA RICA', 'PANAMA', 'BOLIVIA', 'HONDURAS', 'NICARAGUA', 'EL SALVADOR', 'GUATEMALA', 'HAITI', 'DOMINICAN REPUBLIC']
-            df_latam = final_df[final_df['Country'].str.upper().isin(paises_latam)].copy()
-            column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-            df_latam[column_order].to_excel(nombre_salida, index=False)
-            print(f"\n[ÉXITO] Reporte LatAm generado: {nombre_salida}")
-        
-        elif opcion == "3":
-            nombre_salida = 'Transaction_Count_Report.xlsx'
-            resumen_conteo = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
-            resumen_conteo.to_excel(nombre_salida, index=False)
-            print(f"\n[ÉXITO] Reporte de conteo generado: {nombre_salida}")
-        
-        elif opcion == "4":
-            nombre_salida = 'Compliance_Report_Q4_2025.xlsx'
-            paises_criticos = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
-            df_compliance = final_df[final_df['Country'].str.upper().isin(paises_criticos)].copy()
-            column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
-            df_compliance[column_order].to_excel(nombre_salida, index=False)
-            print(f"\n[ÉXITO] Reporte de cumplimiento Q4 (Oct-Dec) generado: {nombre_salida}")
-    else:
-        print("\n[ERROR] No se encontraron datos.")
+    return li, {'procesados': procesados, 'crudos': crudos}
 
 if __name__ == "__main__":
-    run_console_mode()
+    root = tk.Tk()
+    app = MainMenuGUI(root)
+    root.mainloop()
