@@ -519,8 +519,116 @@ def generate_report(parent, option, selected_months, year):
             elif option == 3:
                 df_final = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
                 output_filename = f'Transaction_Count_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
+                
+                # Guardar con formato profesional
                 save_with_format(df_final, output_filename, 'Transaction Count')
-                msg = "Reporte de conteo generado"
+                
+                # CREAR TABLA DINÁMICA REAL CON WIN32COM
+                print("📊 Creando tabla dinámica real de Excel...")
+                try:
+                    import win32com.client
+                    import os
+                    
+                    # Obtener ruta absoluta
+                    abs_path = os.path.abspath(output_filename)
+                    
+                    # Abrir Excel
+                    excel = win32com.client.Dispatch("Excel.Application")
+                    excel.Visible = False  # No mostrar Excel
+                    excel.DisplayAlerts = False
+                    
+                    # Abrir el workbook
+                    wb = excel.Workbooks.Open(abs_path)
+                    ws_data = wb.Sheets("Transaction Count")
+                    
+                    # Determinar el rango de datos
+                    last_row = ws_data.UsedRange.Rows.Count
+                    last_col = ws_data.UsedRange.Columns.Count
+                    data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
+                    
+                    # Crear cache de tabla dinámica
+                    pivot_cache = wb.PivotCaches().Create(
+                        SourceType=1,  # xlDatabase
+                        SourceData=data_range
+                    )
+                    
+                    # TABLA DINÁMICA 1: Resumen simple por Cliente
+                    ws_pivot1 = wb.Sheets.Add()
+                    ws_pivot1.Name = "Pivot_Analysis"
+                    
+                    pivot_table1 = pivot_cache.CreatePivotTable(
+                        TableDestination=ws_pivot1.Range("A3"),
+                        TableName="PivotTable_ClientSummary"
+                    )
+                    
+                    # Configurar campos: Solo Client en filas
+                    pivot_table1.PivotFields("Client").Orientation = 1  # xlRowField
+                    
+                    # Agregar campo de datos (suma de transacciones)
+                    data_field1 = pivot_table1.PivotFields("Total_Number_of_Transactions")
+                    data_field1.Orientation = 4  # xlDataField
+                    data_field1.Function = -4157  # xlSum
+                    data_field1.NumberFormat = "#,##0"
+                    data_field1.Name = "Suma de Total_Number_of_Transactions"
+                    
+                    # Aplicar estilo
+                    pivot_table1.TableStyle2 = "PivotStyleMedium9"
+                    
+                    # Ordenar por total de transacciones (descendente)
+                    pivot_table1.PivotFields("Client").AutoSort(2, "Suma de Total_Number_of_Transactions")  # xlDescending
+                    
+                    # Agregar título
+                    ws_pivot1.Range("A1").Value = "Análisis: Total de Transacciones por Cliente"
+                    ws_pivot1.Range("A1").Font.Size = 14
+                    ws_pivot1.Range("A1").Font.Bold = True
+                    
+                    # TABLA DINÁMICA 2: Resumen por Moneda
+                    ws_pivot2 = wb.Sheets.Add()
+                    ws_pivot2.Name = "Pivot_Currency_Summary"
+                    
+                    pivot_table2 = pivot_cache.CreatePivotTable(
+                        TableDestination=ws_pivot2.Range("A3"),
+                        TableName="PivotTable_CurrencySummary"
+                    )
+                    
+                    # Configurar campos: Solo Currency en filas
+                    pivot_table2.PivotFields("Currency").Orientation = 1  # xlRowField
+                    
+                    # Agregar campo de datos
+                    data_field2 = pivot_table2.PivotFields("Total_Number_of_Transactions")
+                    data_field2.Orientation = 4  # xlDataField
+                    data_field2.Function = -4157  # xlSum
+                    data_field2.NumberFormat = "#,##0"
+                    data_field2.Name = "Suma de Total_Number_of_Transactions"
+                    
+                    # Aplicar estilo
+                    pivot_table2.TableStyle2 = "PivotStyleMedium9"
+                    
+                    # Ordenar por valores (descendente)
+                    pivot_table2.PivotFields("Currency").AutoSort(2, "Suma de Total_Number_of_Transactions")  # xlDescending
+                    
+                    # Agregar título
+                    ws_pivot2.Range("A1").Value = "Resumen Total por Moneda"
+                    ws_pivot2.Range("A1").Font.Size = 14
+                    ws_pivot2.Range("A1").Font.Bold = True
+                    
+                    # Guardar y cerrar
+                    wb.Save()
+                    wb.Close()
+                    excel.Quit()
+                    
+                    print(f"   ✓ Tablas dinámicas creadas exitosamente")
+                    print(f"   ✓ Hoja 1: 'Pivot_Analysis' - Total por Cliente")
+                    print(f"   ✓ Hoja 2: 'Pivot_Currency_Summary' - Total por Moneda\n")
+                    
+                    msg = "Reporte de conteo generado con tablas dinámicas"
+                    
+                except ImportError:
+                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
+                    msg = "Reporte de conteo generado (sin tablas dinámicas - instala pywin32)"
+                except Exception as e:
+                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
+                    msg = "Reporte de conteo generado (error en tablas dinámicas)"
             
             elif option == 4:
                 paises_criticos = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
