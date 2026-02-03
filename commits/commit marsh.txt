@@ -1,0 +1,30 @@
+commit a597d0b8ee2c2a76fe953a91c526b27fd2a96b67 (HEAD -> main)
+Author: luisbaldo2001 <luisbaldo2001@gmail.com>
+Date:   Tue Feb 3 12:06:54 2026 -0400
+
+    feat: add financial reports, pivot tables, and executive presentation
+
+commit 9826f60efcb9ad94da7887a18bd49c9011605671
+Author: luisbaldo2001 <luisbaldo2001@gmail.com>
+Date:   Tue Feb 3 01:29:06 2026 -0400
+
+    refactor: translate all code documentation and variable names to English
+
+commit 79d9df1bc435cc756fef006956f52df4c17bc7b5
+Author: luisbaldo2001 <luisbaldo2001@gmail.com>
+Date:   Tue Feb 3 00:51:01 2026 -0400
+
+    feat: implement logging system and robust error handling
+
+commit a30dbc874d8a5e00845b98ec13aed677d846881d
+Author: luisbaldo2001 <luisbaldo2001@gmail.com>
+Date:   Mon Feb 2 23:30:11 2026 -0400
+
+    test: dynamic tables for table 4 implemented
+
+commit 5b7862ce32fe1b4783faba9444ccb71023df1a9c
+Author: luisbaldo2001 <luisbaldo2001@gmail.com>
+Date:   Mon Feb 2 22:54:57 2026 -0400
+
+    test: dynamic tables for table 2 implemented
+:
