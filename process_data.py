@@ -918,21 +918,21 @@
 #     root = tk.Tk()
 #     app = MainMenuGUI(root)
 #     root.mainloop()
-
 """
 ═══════════════════════════════════════════════════════════════════════════════
-SISTEMA DE REPORTES FP&A - MARSH
-Versión 2.0 con Sistema Profesional de Logging y Manejo de Errores
+FP&A REPORTING SYSTEM - MARSH
+Version 2.0 with Professional Logging and Error Handling
 ═══════════════════════════════════════════════════════════════════════════════
-Autor: Sistema FP&A MARSH
-Fecha: Febrero 2026
-Características:
-✓ Logging completo con archivos rotativos en carpeta logs/
-✓ Tracking detallado de todas las operaciones
-✓ Captura de errores con stack traces completos
-✓ 5 opciones de reportes con tablas dinámicas
-✓ GUI profesional con ventanas de progreso
-✓ Decoradores para manejo robusto de errores
+Author: MARSH FP&A System
+Date: February 2026
+Features:
+✓ Full logging with rotational files in logs/
+✓ Detailed tracking of all operations
+✓ Error capture with full stack traces
+✓ 5 report options with pivot tables
+✓ Professional GUI with progress windows
+✓ Decorators for robust error handling
+
 """
 
 import pandas as pd
@@ -947,13 +947,13 @@ from pathlib import Path
 from functools import wraps
 
 # ═══════════════════════════════════════════════════════════
-# SISTEMA DE LOGGING PROFESIONAL
+# PROFESSIONAL LOGGING SYSTEM
 # ═══════════════════════════════════════════════════════════
 
 def setup_logging():
     """
-    Configura sistema de logging con archivos rotativos
-    Crea carpeta logs/ y genera archivo por ejecución
+    Sets up the logging system with rotational files.
+    Creates logs/ folder and generates one file per execution.
     """
     log_dir = Path("logs")
     log_dir.mkdir(exist_ok=True)
@@ -961,92 +961,92 @@ def setup_logging():
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     log_file = log_dir / f"fpa_report_{timestamp}.log"
     
-    # Formato detallado del log
+    # Detailed log format
     formatter = logging.Formatter(
         '%(asctime)s | %(levelname)-8s | %(funcName)-25s | %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S'
     )
     
-    # Handler para archivo (DEBUG level - todo)
+    # File handler (DEBUG level — logs everything)
     file_handler = logging.FileHandler(log_file, encoding='utf-8')
     file_handler.setFormatter(formatter)
     file_handler.setLevel(logging.DEBUG)
     
-    # Handler para consola (INFO level - solo importante)
+    # Console handler (INFO level — only important messages)
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
     console_handler.setLevel(logging.INFO)
     
-    # Configurar logger root
+    # Configure root logger
     logger = logging.getLogger()
     logger.setLevel(logging.DEBUG)
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
     
-    # Log inicial
+    # Initial log entry
     logger.info("="*80)
-    logger.info("SISTEMA DE REPORTES FP&A - MARSH | Versión 2.0 con Logging")
-    logger.info(f"Archivo de log: {log_file}")
+    logger.info("FP&A REPORTING SYSTEM - MARSH | Version 2.0 with Logging")
+    logger.info(f"Log file: {log_file}")
     logger.info("="*80)
     
     return logger
 
-def safe_execute(operation_name="Operación"):
+def safe_execute(operation_name="Operation"):
     """
-    Decorador que captura y registra errores detalladamente
+    Decorator that captures and logs errors in detail.
     
     Args:
-        operation_name: Nombre descriptivo de la operación
+        operation_name: Descriptive name of the operation.
     
     Returns:
-        Función decorada con manejo de errores
+        Decorated function with error handling.
     """
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            logger.info(f"→ Iniciando: {operation_name}")
+            logger.info(f"→ Starting: {operation_name}")
             try:
                 result = func(*args, **kwargs)
-                logger.info(f"✓ Completado: {operation_name}")
+                logger.info(f"✓ Completed: {operation_name}")
                 return result
             
             except FileNotFoundError as e:
-                logger.error(f"❌ ARCHIVO NO ENCONTRADO en {operation_name}")
-                logger.error(f"   Detalle: {str(e)}")
+                logger.error(f"❌ FILE NOT FOUND in {operation_name}")
+                logger.error(f"   Detail: {str(e)}")
                 logger.debug(f"   Stack trace:\n{traceback.format_exc()}")
                 raise
             
             except KeyError as e:
-                logger.error(f"❌ COLUMNA FALTANTE en {operation_name}")
-                logger.error(f"   Columna: {str(e)}")
+                logger.error(f"❌ MISSING COLUMN in {operation_name}")
+                logger.error(f"   Column: {str(e)}")
                 logger.debug(f"   Stack trace:\n{traceback.format_exc()}")
                 raise
             
             except pd.errors.EmptyDataError as e:
-                logger.error(f"❌ DATAFRAME VACÍO en {operation_name}")
-                logger.error(f"   Detalle: {str(e)}")
+                logger.error(f"❌ EMPTY DATAFRAME in {operation_name}")
+                logger.error(f"   Detail: {str(e)}")
                 logger.debug(f"   Stack trace:\n{traceback.format_exc()}")
                 raise
             
             except Exception as e:
-                logger.error(f"❌ ERROR INESPERADO en {operation_name}")
-                logger.error(f"   Tipo: {type(e).__name__}")
-                logger.error(f"   Mensaje: {str(e)}")
+                logger.error(f"❌ UNEXPECTED ERROR in {operation_name}")
+                logger.error(f"   Type: {type(e).__name__}")
+                logger.error(f"   Message: {str(e)}")
                 logger.debug(f"   Stack trace:\n{traceback.format_exc()}")
                 raise
         
         return wrapper
     return decorator
 
-# Inicializar logger GLOBAL
+# Initialize GLOBAL logger
 logger = setup_logging()
 
 # ═══════════════════════════════════════════════════════════
-# FUNCIONES CORE CON LOGGING
+# CORE FUNCTIONS WITH LOGGING
 # ═══════════════════════════════════════════════════════════
 
 def clean_currency(value):
-    """Limpia valores de moneda y los convierte a float"""
+    """Cleans currency values and converts them to float."""
     if pd.isna(value):
         return 0.0
     
@@ -1084,11 +1084,11 @@ def clean_currency(value):
     try:
         return float(cleaned) if cleaned and cleaned != '-' else 0.0
     except:
-        logger.warning(f"No se pudo convertir a float: {val_str}")
+        logger.warning(f"Could not convert to float: {val_str}")
         return 0.0
 
 def get_geography(country):
-    """Mapea países a regiones geográficas"""
+    """Maps countries to geographic regions."""
     country_upper = str(country).upper().strip()
     mapping = {
         'AMERICAS': ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'USA', 'CANADA', 'VENEZUELA', 'GUYANA', 'PANAMA', 'COSTA RICA', 'BERMUDA', 'DOMINICAN REPUBLIC', 'EL SALVADOR', 'GUATEMALA', 'HONDURAS', 'NICARAGUA', 'PARAGUAY', 'DOMINICA', 'TRINIDAD AND TOBAGO', 'JAMAICA', 'NETHERLANDS ANTILLES', 'BELIZE', 'ARUBA', 'HAITI', 'CAYMAN ISLANDS', 'BAHAMAS', 'BOLIVIA', 'BARBADOS', 'SURINAME'],
@@ -1102,16 +1102,16 @@ def get_geography(country):
         if country_upper in countries:
             return region
     
-    logger.warning(f"País no mapeado a región: {country}")
+    logger.warning(f"Country not mapped to any region: {country}")
     return 'OTHER'
 
-@safe_execute("Guardado de Excel con formato profesional")
+@safe_execute("Save Excel with professional formatting")
 def save_with_format(df, filename, sheet_name, header_color='4472C4'):
-    """Guarda DataFrame con formato profesional"""
-    logger.info(f"  Archivo: {filename}")
-    logger.info(f"  Hoja: {sheet_name}")
-    logger.info(f"  Registros: {len(df):,}")
-    logger.debug(f"  Columnas: {list(df.columns)}")
+    """Saves a DataFrame with professional formatting."""
+    logger.info(f"  File: {filename}")
+    logger.info(f"  Sheet: {sheet_name}")
+    logger.info(f"  Records: {len(df):,}")
+    logger.debug(f"  Columns: {list(df.columns)}")
     
     from openpyxl import Workbook
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
@@ -1134,7 +1134,7 @@ def save_with_format(df, filename, sheet_name, header_color='4472C4'):
     
     num_cols = [i for i, col in enumerate(df.columns, 1) if 'RATE' in col.upper() or 'TRANSACTION' in col.upper() or 'USD' in col.upper() or 'NUMBER' in col.upper()]
     
-    logger.debug("  Aplicando formato a celdas...")
+    logger.debug("  Applying cell formatting...")
     for r_idx, row in enumerate(dataframe_to_rows(df, index=False, header=True), 1):
         for c_idx, value in enumerate(row, 1):
             cell = ws.cell(row=r_idx, column=c_idx, value=value)
@@ -1154,7 +1154,7 @@ def save_with_format(df, filename, sheet_name, header_color='4472C4'):
                 if r_idx % 2 == 0:
                     cell.fill = alt_fill
     
-    logger.debug("  Ajustando anchos de columna...")
+    logger.debug("  Adjusting column widths...")
     for col_idx in range(1, len(df.columns) + 1):
         max_length = max(len(str(cell.value)) for cell in ws[chr(64 + col_idx)] if cell.value)
         ws.column_dimensions[chr(64 + col_idx)].width = min(max_length + 2, 50)
@@ -1162,185 +1162,186 @@ def save_with_format(df, filename, sheet_name, header_color='4472C4'):
     ws.auto_filter.ref = ws.dimensions
     ws.freeze_panes = 'A2'
     
-    logger.debug(f"  Guardando archivo: {filename}")
+    logger.debug(f"  Saving file: {filename}")
     wb.save(filename)
-    logger.info(f"  ✓ Excel guardado exitosamente")
+    logger.info(f"  ✓ Excel saved successfully")
 
-@safe_execute("Creación de tablas dinámicas Opción 1")
+@safe_execute("Pivot table creation — Option 1")
 def create_option1_pivots(output_filename, grouped_df_raw):
-    """Crea 3 tablas dinámicas para la Opción 1"""
-    logger.info(f"  Archivo: {output_filename}")
-    logger.info(f"  Clientes a procesar: {grouped_df_raw['Client'].nunique()}")
+    """Creates 3 pivot tables for Option 1."""
+    logger.info(f"  File: {output_filename}")
+    logger.info(f"  Clients to process: {grouped_df_raw['Client'].nunique()}")
     
     import win32com.client as win32
 
     abs_path = os.path.abspath(output_filename)
-    logger.debug(f"  Ruta absoluta: {abs_path}")
+    logger.debug(f"  Absolute path: {abs_path}")
     
     excel = win32.Dispatch("Excel.Application")
     excel.Visible = False
     excel.DisplayAlerts = False
-    logger.debug("  Excel COM iniciado")
+    logger.debug("  Excel COM started")
     
     wb = excel.Workbooks.Open(abs_path)
     ws_data = wb.Sheets("Transactions by Client")
 
     last_row = ws_data.UsedRange.Rows.Count
     last_col = ws_data.UsedRange.Columns.Count
-    logger.debug(f"  Rango de datos: {last_row} filas x {last_col} columnas")
+    logger.debug(f"  Data range: {last_row} rows x {last_col} columns")
     
     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
 
-    # TABLA 1
-    logger.debug("  Creando Tabla 1: USD por Cliente/País...")
+    # ── PIVOT 1: Sum of Total_USD by Client / Country ──
+    logger.debug("  Creating Pivot 1: USD by Client / Country...")
     ws_p1 = wb.Sheets.Add()
-    ws_p1.Name = "P1_USD_Cliente_Pais"
-    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_ClientePais")
+    ws_p1.Name = "P1_USD_Client_Country"
+    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_ClientCountry")
     pt1.PivotFields("Client").Orientation = 1
     pt1.PivotFields("Country").Orientation = 1
     d1 = pt1.PivotFields("Total_USD")
     d1.Orientation = 4
     d1.Function = -4157
     d1.NumberFormat = "#,##0.00"
-    d1.Name = "Suma de Total_USD"
+    d1.Name = "Sum of Total_USD"
     pt1.TableStyle2 = "PivotStyleMedium9"
-    pt1.PivotFields("Client").AutoSort(2, "Suma de Total_USD")
-    ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por Cliente (desglosado por País)"
+    pt1.PivotFields("Client").AutoSort(2, "Sum of Total_USD")
+    ws_p1.Range("A1").Value = "1) Sum of USD Transfers by Client (broken down by Country)"
     ws_p1.Range("A1").Font.Size = 14
     ws_p1.Range("A1").Font.Bold = True
-    logger.debug("  ✓ Tabla 1 creada")
+    logger.debug("  ✓ Pivot 1 created")
 
-    # TABLA 2
-    logger.debug("  Creando Tabla 2: Conteo por Cliente...")
+    # ── PIVOT 2: Transaction count by Client ──
+    logger.debug("  Creating Pivot 2: Count by Client...")
     ws_p2 = wb.Sheets.Add()
-    ws_p2.Name = "P2_Conteo_Cliente"
-    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Conteo_Cliente")
+    ws_p2.Name = "P2_Count_Client"
+    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_Client")
     pt2.PivotFields("Client").Orientation = 1
     d2 = pt2.PivotFields("Country")
     d2.Orientation = 4
     d2.Function = -4112
     d2.NumberFormat = "#,##0"
-    d2.Name = "Número de Transacciones"
+    d2.Name = "Number of Transactions"
     pt2.TableStyle2 = "PivotStyleMedium9"
-    pt2.PivotFields("Client").AutoSort(2, "Número de Transacciones")
-    ws_p2.Range("A1").Value = "2) Número Total de Transacciones por Cliente"
+    pt2.PivotFields("Client").AutoSort(2, "Number of Transactions")
+    ws_p2.Range("A1").Value = "2) Total Number of Transactions by Client"
     ws_p2.Range("A1").Font.Size = 14
     ws_p2.Range("A1").Font.Bold = True
-    logger.debug("  ✓ Tabla 2 creada")
+    logger.debug("  ✓ Pivot 2 created")
 
+    # ── Save & close Excel COM ──
     wb.Save()
     wb.Close()
     excel.Quit()
-    logger.debug("  Excel COM cerrado correctamente")
+    logger.debug("  Excel COM closed correctly")
 
-    # TABLA 3 con openpyxl
-    logger.debug("  Creando Tabla 3 con openpyxl (% del Total)...")
+    # ── PIVOT 3: % of Total by Client (openpyxl — avoids win32com #N/A bug) ──
+    logger.debug("  Creating Pivot 3 with openpyxl (% of Total)...")
     from openpyxl import load_workbook
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
     pct_df = grouped_df_raw.groupby("Client")["Total_USD"].sum().reset_index().sort_values("Total_USD", ascending=False).reset_index(drop=True)
     total_global = pct_df["Total_USD"].sum()
-    pct_df["% del Total"] = pct_df["Total_USD"] / total_global
-    logger.debug(f"  Total global USD: ${total_global:,.2f}")
+    pct_df["% of Total"] = pct_df["Total_USD"] / total_global
+    logger.debug(f"  Global Total USD: ${total_global:,.2f}")
 
-    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_align = Alignment(horizontal="center", vertical="center")
-    left_align = Alignment(horizontal="left", vertical="center")
-    right_align = Alignment(horizontal="right", vertical="center")
-    border = Border(left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin"))
-    alt_fill = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type="solid")
-    total_font = Font(name="Calibri", size=11, bold=True)
-    total_fill = PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid")
+    header_font   = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    header_fill   = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+    header_align  = Alignment(horizontal="center", vertical="center")
+    left_align    = Alignment(horizontal="left",  vertical="center")
+    right_align   = Alignment(horizontal="right", vertical="center")
+    border        = Border(left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin"))
+    alt_fill      = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type="solid")
+    total_font    = Font(name="Calibri", size=11, bold=True)
+    total_fill    = PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid")
 
     wb_openpyxl = load_workbook(output_filename)
-    ws = wb_openpyxl.create_sheet("P3_Pct_Cliente")
+    ws = wb_openpyxl.create_sheet("P3_Pct_Client")
     ws.merge_cells("A1:B1")
-    ws["A1"].value = "3) Participación (%) del Total USD por Cliente"
-    ws["A1"].font = Font(name="Calibri", size=14, bold=True, color="2C3E50")
+    ws["A1"].value     = "3) Share (%) of Total USD by Client"
+    ws["A1"].font      = Font(name="Calibri", size=14, bold=True, color="2C3E50")
     ws["A1"].alignment = Alignment(horizontal="center")
 
-    headers = ["Cliente", "% del Total"]
+    headers = ["Client", "% of Total"]
     for col_idx, h in enumerate(headers, 1):
         cell = ws.cell(row=3, column=col_idx, value=h)
-        cell.font = header_font
-        cell.fill = header_fill
+        cell.font      = header_font
+        cell.fill      = header_fill
         cell.alignment = header_align
-        cell.border = border
+        cell.border    = border
 
     for i, row in pct_df.iterrows():
         row_idx = i + 4
         c1 = ws.cell(row=row_idx, column=1, value=row["Client"])
-        c1.font = Font(name="Calibri", size=11)
+        c1.font      = Font(name="Calibri", size=11)
         c1.alignment = left_align
-        c1.border = border
-        c2 = ws.cell(row=row_idx, column=2, value=row["% del Total"])
+        c1.border    = border
+        c2 = ws.cell(row=row_idx, column=2, value=row["% of Total"])
         c2.number_format = "0.00%"
-        c2.font = Font(name="Calibri", size=11)
-        c2.alignment = right_align
-        c2.border = border
+        c2.font          = Font(name="Calibri", size=11)
+        c2.alignment     = right_align
+        c2.border        = border
         if row_idx % 2 == 0:
             c1.fill = alt_fill
             c2.fill = alt_fill
 
     total_row = len(pct_df) + 4
     ct1 = ws.cell(row=total_row, column=1, value="TOTAL")
-    ct1.font = total_font
-    ct1.fill = total_fill
+    ct1.font      = total_font
+    ct1.fill      = total_fill
     ct1.alignment = left_align
-    ct1.border = border
+    ct1.border    = border
     ct2 = ws.cell(row=total_row, column=2, value=1.0)
     ct2.number_format = "0.00%"
-    ct2.font = total_font
-    ct2.fill = total_fill
-    ct2.alignment = right_align
-    ct2.border = border
+    ct2.font          = total_font
+    ct2.fill          = total_fill
+    ct2.alignment     = right_align
+    ct2.border        = border
 
     ws.column_dimensions["A"].width = 38
     ws.column_dimensions["B"].width = 18
     ws.freeze_panes = "A4"
     wb_openpyxl.save(output_filename)
-    logger.debug("  ✓ Tabla 3 creada con openpyxl")
-    logger.info("  ✓ 3 Tablas dinámicas completadas exitosamente")
-    print("   ✓ P3: % del Total por Cliente creada con openpyxl")
+    logger.debug("  ✓ Pivot 3 created with openpyxl")
+    logger.info("  ✓ 3 Pivot tables completed successfully")
+    print("   ✓ P3: % of Total by Client created with openpyxl")
 
 # ═══════════════════════════════════════════════════════════
-# CLASES GUI (sin cambios en lógica, solo código existente)
+# GUI CLASSES
 # ═══════════════════════════════════════════════════════════
 
 class MainMenuGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Sistema de Reportes FP&A - MARSH")
+        self.root.title("FP&A Reporting System - MARSH")
         self.root.geometry("700x650")
         self.root.configure(bg='#f0f0f0')
         
         style = ttk.Style()
         style.theme_use('clam')
         
-        header = tk.Label(root, text="📊 Sistema de Reportes Regional FP&A", 
+        header = tk.Label(root, text="📊 FP&A Regional Reporting System", 
                          font=('Arial', 18, 'bold'), bg='#2c3e50', fg='white', pady=20)
         header.pack(fill='x')
         
         main_frame = tk.Frame(root, bg='#f0f0f0', padx=30, pady=30)
         main_frame.pack(fill='both', expand=True)
         
-        tk.Label(main_frame, text="Selecciona el tipo de reporte:", 
+        tk.Label(main_frame, text="Select a report type:", 
                 font=('Arial', 12, 'bold'), bg='#f0f0f0').pack(pady=(0, 20))
         
-        self.create_option_button(main_frame, "📈 Opción 1: Transacciones por Cliente y Moneda", 
-            "Reporte general con selección de meses específicos", "#4472C4", lambda: self.open_selector(1))
-        self.create_option_button(main_frame, "🌎 Opción 2: Países Latinoamericanos",
-            "Filtrado de transacciones para LatAm", "#4472C4", lambda: self.open_selector(2))
-        self.create_option_button(main_frame, "📊 Opción 3: Conteo de Transacciones",
-            "Resumen de conteo por cliente y moneda", "#4472C4", lambda: self.open_selector(3))
-        self.create_option_button(main_frame, "⚠️ Opción 4: Reporte de Cumplimiento Q4",
-            "Rusia, Cuba, China, Venezuela", "#C00000", lambda: self.open_selector(4))
-        self.create_option_button(main_frame, "🎯 Opción 5: Análisis por Mercado y Geografía",
-            "Reporte estratégico con Market Section", "#70AD47", lambda: self.open_selector(5))
+        self.create_option_button(main_frame, "📈 Option 1: Transactions by Client & Currency", 
+            "General report with specific month selection", "#4472C4", lambda: self.open_selector(1))
+        self.create_option_button(main_frame, "🌎 Option 2: Latin American Countries",
+            "Transaction filtering for LatAm", "#4472C4", lambda: self.open_selector(2))
+        self.create_option_button(main_frame, "📊 Option 3: Transaction Count",
+            "Count summary by client and currency", "#4472C4", lambda: self.open_selector(3))
+        self.create_option_button(main_frame, "⚠️ Option 4: Q4 Compliance Report",
+            "Russia, Cuba, China, Venezuela", "#C00000", lambda: self.open_selector(4))
+        self.create_option_button(main_frame, "🎯 Option 5: Market & Geography Analysis",
+            "Strategic report with Market Section", "#70AD47", lambda: self.open_selector(5))
         
-        footer = tk.Label(main_frame, text="Todos los reportes se generan con formato profesional • Selector de meses en todas las opciones",
+        footer = tk.Label(main_frame, text="All reports are generated with professional formatting • Month selector available in all options",
             font=('Arial', 9, 'italic'), bg='#f0f0f0', fg='#7f8c8d')
         footer.pack(side='bottom', pady=10)
     
@@ -1360,7 +1361,7 @@ class MainMenuGUI:
         btn_frame = tk.Frame(frame, bg='white')
         btn_frame.pack(side='right', padx=10)
         
-        tk.Button(btn_frame, text="Generar →", command=command, bg=color, fg='white', 
+        tk.Button(btn_frame, text="Generate →", command=command, bg=color, fg='white', 
                  font=('Arial', 10, 'bold'), padx=20, pady=8, relief='flat', cursor='hand2').pack()
     
     def open_selector(self, option):
@@ -1372,14 +1373,14 @@ class MonthSelectorWindow:
         self.window = tk.Toplevel(parent)
         
         titles = {
-            1: "📈 Transacciones por Cliente y Moneda",
-            2: "🌎 Países Latinoamericanos",
-            3: "📊 Conteo de Transacciones",
-            4: "⚠️ Reporte de Cumplimiento",
-            5: "🎯 Análisis por Mercado y Geografía"
+            1: "📈 Transactions by Client & Currency",
+            2: "🌎 Latin American Countries",
+            3: "📊 Transaction Count",
+            4: "⚠️ Compliance Report",
+            5: "🎯 Market & Geography Analysis"
         }
         
-        self.window.title(f"Selector de Meses - Opción {option}")
+        self.window.title(f"Month Selector - Option {option}")
         self.window.geometry("600x500")
         self.window.configure(bg='#f0f0f0')
         self.year_var = tk.StringVar(value="2024")
@@ -1393,20 +1394,20 @@ class MonthSelectorWindow:
         
         year_frame = tk.Frame(main_frame, bg='#f0f0f0')
         year_frame.pack(pady=10)
-        tk.Label(year_frame, text="Año:", font=('Arial', 11), bg='#f0f0f0').pack(side='left', padx=5)
+        tk.Label(year_frame, text="Year:", font=('Arial', 11), bg='#f0f0f0').pack(side='left', padx=5)
         ttk.Combobox(year_frame, textvariable=self.year_var, values=['2023', '2024', '2025'], 
                     state='readonly', width=10).pack(side='left')
         
-        tk.Label(main_frame, text="Selecciona los meses para el reporte:", 
+        tk.Label(main_frame, text="Select the months for the report:", 
                 font=('Arial', 11), bg='#f0f0f0').pack(pady=(10, 5))
         
         months_frame = tk.Frame(main_frame, bg='white', relief='solid', borderwidth=1)
         months_frame.pack(pady=10, fill='both', expand=True)
         
-        self.months = [('01 January', 'Enero'), ('02 February', 'Febrero'), ('03 March', 'Marzo'),
-            ('04 April', 'Abril'), ('05 May', 'Mayo'), ('06 June', 'Junio'),
-            ('07 July', 'Julio'), ('08 August', 'Agosto'), ('09 September', 'Septiembre'),
-            ('10 October', 'Octubre'), ('11 November', 'Noviembre'), ('12 December', 'Diciembre')]
+        self.months = [('01 January', 'January'), ('02 February', 'February'), ('03 March', 'March'),
+            ('04 April', 'April'), ('05 May', 'May'), ('06 June', 'June'),
+            ('07 July', 'July'), ('08 August', 'August'), ('09 September', 'September'),
+            ('10 October', 'October'), ('11 November', 'November'), ('12 December', 'December')]
         
         self.checkbuttons = {}
         for i, (folder_name, display_name) in enumerate(self.months):
@@ -1418,22 +1419,22 @@ class MonthSelectorWindow:
         
         quick_frame = tk.Frame(main_frame, bg='#f0f0f0')
         quick_frame.pack(pady=10)
-        tk.Button(quick_frame, text="✓ Seleccionar Todos", command=lambda: [v.set(True) for v in self.checkbuttons.values()],
+        tk.Button(quick_frame, text="✓ Select All", command=lambda: [v.set(True) for v in self.checkbuttons.values()],
                  bg='#3498db', fg='white', padx=10, pady=5, relief='flat').pack(side='left', padx=5)
-        tk.Button(quick_frame, text="✗ Deseleccionar Todos", command=lambda: [v.set(False) for v in self.checkbuttons.values()],
+        tk.Button(quick_frame, text="✗ Deselect All", command=lambda: [v.set(False) for v in self.checkbuttons.values()],
                  bg='#95a5a6', fg='white', padx=10, pady=5, relief='flat').pack(side='left', padx=5)
         
         button_frame = tk.Frame(main_frame, bg='#f0f0f0')
         button_frame.pack(pady=15)
-        tk.Button(button_frame, text="← Volver", command=self.window.destroy,
+        tk.Button(button_frame, text="← Back", command=self.window.destroy,
                  bg='#95a5a6', fg='white', font=('Arial', 10), padx=20, pady=10, relief='flat').pack(side='left', padx=5)
-        tk.Button(button_frame, text="🚀 Generar Reporte", command=self.generate_report,
+        tk.Button(button_frame, text="🚀 Generate Report", command=self.generate_report,
                  bg='#27ae60', fg='white', font=('Arial', 12, 'bold'), padx=30, pady=10, relief='flat').pack(side='left', padx=5)
     
     def generate_report(self):
         selected = [month for month, var in self.checkbuttons.items() if var.get()]
         if not selected:
-            messagebox.showwarning("Advertencia", "Por favor selecciona al menos un mes")
+            messagebox.showwarning("Warning", "Please select at least one month")
             return
         year = self.year_var.get()
         parent = self.window.master
@@ -1442,25 +1443,25 @@ class MonthSelectorWindow:
         generate_report(parent, self.option, selected, year)
 
 # ═══════════════════════════════════════════════════════════
-# FUNCIÓN PRINCIPAL generate_report CON LOGGING COMPLETO
+# MAIN generate_report FUNCTION WITH FULL LOGGING
 # ═══════════════════════════════════════════════════════════
 
 def generate_report(parent, option, selected_months, year):
-    """Función principal de generación de reportes con logging completo"""
+    """Main report-generation function with full logging."""
     
-    # Log inicial de parámetros
+    # Initial parameter log
     logger.info("="*80)
-    logger.info(f"GENERANDO REPORTE - OPCIÓN {option}")
-    logger.info(f"Año: {year}")
-    logger.info(f"Meses seleccionados: {len(selected_months)} → {', '.join(selected_months)}")
+    logger.info(f"GENERATING REPORT — OPTION {option}")
+    logger.info(f"Year: {year}")
+    logger.info(f"Selected months: {len(selected_months)} → {', '.join(selected_months)}")
     logger.info("="*80)
     
     print("\n" + "="*60)
-    print("⏳ GENERANDO REPORTE - POR FAVOR ESPERE")
+    print("⏳ GENERATING REPORT — PLEASE WAIT")
     print("="*60)
     
     progress_window = tk.Toplevel(parent)
-    progress_window.title("Procesando...")
+    progress_window.title("Processing...")
     progress_window.geometry("450x180")
     progress_window.configure(bg='#f0f0f0')
     progress_window.transient(parent)
@@ -1471,10 +1472,10 @@ def generate_report(parent, option, selected_months, year):
     y = (progress_window.winfo_screenheight() // 2) - (180 // 2)
     progress_window.geometry(f'450x180+{x}+{y}')
     
-    tk.Label(progress_window, text="⏳ Generando Reporte", 
+    tk.Label(progress_window, text="⏳ Generating Report", 
              font=('Arial', 16, 'bold'), bg='#f0f0f0', fg='#2c3e50').pack(pady=20)
     
-    status_label = tk.Label(progress_window, text="Iniciando proceso...", 
+    status_label = tk.Label(progress_window, text="Starting process...", 
                            font=('Arial', 11), bg='#f0f0f0', fg='#7f8c8d')
     status_label.pack(pady=10)
     
@@ -1484,130 +1485,130 @@ def generate_report(parent, option, selected_months, year):
     
     def do_work():
         start_time = datetime.now()
-        logger.info(f"Inicio de procesamiento: {start_time.strftime('%H:%M:%S')}")
+        logger.info(f"Processing started: {start_time.strftime('%H:%M:%S')}")
         
         try:
-            # PASO 1: Cargar tasas de cambio
-            logger.info("PASO 1: Cargando tasas de cambio")
-            print("📂 Cargando tasas de cambio...")
-            status_label.config(text="📂 Cargando tasas de cambio...")
+            # STEP 1: Load exchange rates
+            logger.info("STEP 1: Loading exchange rates")
+            print("📂 Loading exchange rates...")
+            status_label.config(text="📂 Loading exchange rates...")
             progress_window.update()
             
             forex_df = load_forex()
-            print("   ✓ Tasas cargadas correctamente\n")
+            print("   ✓ Rates loaded successfully\n")
             
-            # PASO 2: Buscar archivos
-            logger.info("PASO 2: Buscando archivos en meses seleccionados")
-            print("🔍 Buscando archivos en los meses seleccionados...")
-            status_label.config(text="🔍 Buscando archivos en los meses seleccionados...")
+            # STEP 2: Search for files
+            logger.info("STEP 2: Searching files in selected months")
+            print("🔍 Searching files in selected months...")
+            status_label.config(text="🔍 Searching files in selected months...")
             progress_window.update()
             
             all_files = get_files_for_months(selected_months, year)
-            logger.info(f"  ✓ Archivos encontrados: {len(all_files)}")
+            logger.info(f"  ✓ Files found: {len(all_files)}")
             
             if not all_files:
                 progress_window.destroy()
-                logger.warning("  No se encontraron archivos para procesar")
-                print("   ✗ No se encontraron archivos\n")
+                logger.warning("  No files found to process")
+                print("   ✗ No files found\n")
                 print("="*60 + "\n")
-                messagebox.showwarning("Advertencia", "No se encontraron archivos en los meses seleccionados")
+                messagebox.showwarning("Warning", "No files found in the selected months")
                 parent.deiconify()
                 return
             
-            print(f"   ✓ {len(all_files)} archivos encontrados\n")
+            print(f"   ✓ {len(all_files)} files found\n")
             
-            # PASO 3: Procesar archivos
-            logger.info("PASO 3: Procesando archivos")
-            print(f"📊 Procesando {len(all_files)} archivos...")
-            status_label.config(text=f"📊 Procesando {len(all_files)} archivos encontrados...")
+            # STEP 3: Process files
+            logger.info("STEP 3: Processing files")
+            print(f"📊 Processing {len(all_files)} files...")
+            status_label.config(text=f"📊 Processing {len(all_files)} files found...")
             progress_window.update()
             
             li, stats = process_files(all_files)
             
             if not li:
                 progress_window.destroy()
-                logger.warning(f"  No se obtuvieron datos crudos (procesados: {stats['procesados']})")
-                print(f"   ✗ No se encontraron archivos crudos")
-                print(f"   ⚠  Ignorados (ya procesados): {stats['procesados']}\n")
+                logger.warning(f"  No raw data obtained (already processed: {stats['procesados']})")
+                print(f"   ✗ No raw files found")
+                print(f"   ⚠  Skipped (already processed): {stats['procesados']}\n")
                 print("="*60 + "\n")
-                messagebox.showwarning("Advertencia", f"No se encontraron archivos crudos.\n\nArchivos ya procesados (ignorados): {stats['procesados']}")
+                messagebox.showwarning("Warning", f"No raw files found.\n\nAlready processed files (skipped): {stats['procesados']}")
                 parent.deiconify()
                 return
             
-            print(f"   ✓ Archivos procesados: {stats['crudos']}")
-            print(f"   ⏭  Archivos ignorados: {stats['procesados']}\n")
+            print(f"   ✓ Files processed: {stats['crudos']}")
+            print(f"   ⏭  Files skipped: {stats['procesados']}\n")
             
-            # PASO 4: Combinar y calcular
-            logger.info("PASO 4: Combinando datos y calculando totales")
-            print("🔄 Combinando datos y calculando totales...")
-            status_label.config(text="🔄 Combinando datos y calculando totales...")
+            # STEP 4: Merge & calculate
+            logger.info("STEP 4: Merging data and calculating totals")
+            print("🔄 Merging data and calculating totals...")
+            status_label.config(text="🔄 Merging data and calculating totals...")
             progress_window.update()
             
             main_df = pd.concat(li, axis=0, ignore_index=True)
-            logger.info(f"  ✓ Registros antes de merge: {len(main_df):,}")
+            logger.info(f"  ✓ Records before merge: {len(main_df):,}")
             
             final_df = main_df.merge(forex_df, left_on='Currency', right_on='CURR CODE')
-            logger.info(f"  ✓ Registros después de merge: {len(final_df):,}")
+            logger.info(f"  ✓ Records after merge: {len(final_df):,}")
             
             final_df['Total_USD'] = final_df['Transaction'] * final_df['BUDGET RATE']
             total_usd = final_df['Total_USD'].sum()
-            logger.info(f"  ✓ Total USD calculado: ${total_usd:,.2f}")
+            logger.info(f"  ✓ Total USD calculated: ${total_usd:,.2f}")
             
-            print(f"   ✓ Total registros: {len(final_df):,}\n")
+            print(f"   ✓ Total records: {len(final_df):,}\n")
             
-            # PASO 5: Generar reporte según opción
-            logger.info(f"PASO 5: Generando reporte para Opción {option}")
-            print("✨ Aplicando formato profesional al Excel...")
-            status_label.config(text="✨ Aplicando formato profesional al Excel...")
+            # STEP 5: Generate report based on selected option
+            logger.info(f"STEP 5: Generating report for Option {option}")
+            print("✨ Applying professional formatting to Excel...")
+            status_label.config(text="✨ Applying professional formatting to Excel...")
             progress_window.update()
             
             if option == 1:
-                logger.info("  → Procesando Opción 1: Transacciones por Cliente y Moneda")
+                logger.info("  → Processing Option 1: Transactions by Client & Currency")
                 column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
                 grouped_df = final_df.groupby(['Client', 'Currency', 'BUDGET RATE', 'Country']).agg({
                     'Transaction': 'sum', 'Total_USD': 'sum'
                 }).reset_index()[column_order]
                 output_filename = f'Transactions_by_Client_USD_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 
-                logger.info(f"  Guardando datos agrupados: {len(grouped_df)} registros")
+                logger.info(f"  Saving grouped data: {len(grouped_df)} records")
                 save_with_format(grouped_df, output_filename, "Transactions by Client")
 
-                print("📊 Creando tablas dinámicas para Opción 1...")
-                logger.info("  Creando 3 tablas dinámicas...")
+                print("📊 Creating pivot tables for Option 1...")
+                logger.info("  Creating 3 pivot tables...")
                 try:
                     create_option1_pivots(output_filename, grouped_df)
-                    print("   ✓ P1: USD por Cliente / País")
-                    print("   ✓ P2: Conteo de transacciones por Cliente")
-                    print("   ✓ P3: % del Total por Cliente\n")
-                    msg = "Reporte de transacciones generado con 3 tablas dinámicas"
+                    print("   ✓ P1: USD by Client / Country")
+                    print("   ✓ P2: Transaction count by Client")
+                    print("   ✓ P3: % of Total by Client\n")
+                    msg = "Transaction report generated with 3 pivot tables"
                 except ImportError:
-                    logger.warning("  win32com no disponible - sin tablas dinámicas")
-                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
-                    msg = "Reporte de transacciones generado (sin tablas dinámicas - instala pywin32)"
+                    logger.warning("  win32com not available — no pivot tables")
+                    print("   ⚠ win32com not available — generating without pivot tables")
+                    msg = "Transaction report generated (no pivot tables — install pywin32)"
                 except Exception as e:
-                    logger.error(f"  Error al crear tablas dinámicas: {str(e)}")
-                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
-                    msg = "Reporte de transacciones generado (error en tablas dinámicas)"
+                    logger.error(f"  Error creating pivot tables: {str(e)}")
+                    print(f"   ⚠ Error creating pivot tables: {str(e)}")
+                    msg = "Transaction report generated (pivot table error)"
             
             elif option == 2:
-                logger.info("  → Procesando Opción 2: Países Latinoamericanos")
-                paises_latam = ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'PARAGUAY', 'COSTA RICA', 'PANAMA', 'BOLIVIA', 'HONDURAS', 'NICARAGUA', 'EL SALVADOR', 'GUATEMALA', 'HAITI', 'DOMINICAN REPUBLIC']
-                logger.info(f"  Filtrando por {len(paises_latam)} países LatAm")
+                logger.info("  → Processing Option 2: Latin American Countries")
+                latam_countries = ['ARGENTINA', 'BRAZIL', 'CHILE', 'COLOMBIA', 'MEXICO', 'PERU', 'URUGUAY', 'PARAGUAY', 'COSTA RICA', 'PANAMA', 'BOLIVIA', 'HONDURAS', 'NICARAGUA', 'EL SALVADOR', 'GUATEMALA', 'HAITI', 'DOMINICAN REPUBLIC']
+                logger.info(f"  Filtering by {len(latam_countries)} LatAm countries")
                 
-                df_final = final_df[final_df['Country'].str.upper().isin(paises_latam)].copy()
-                logger.info(f"  ✓ Registros filtrados: {len(df_final):,}")
+                df_final = final_df[final_df['Country'].str.upper().isin(latam_countries)].copy()
+                logger.info(f"  ✓ Filtered records: {len(df_final):,}")
                 
                 column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
                 output_filename = f'LatAm_Leaders_Filter_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final[column_order], output_filename, 'LatAm Leaders')
                 
-                print("📊 Creando tablas dinámicas para análisis LatAm...")
-                logger.info("  Creando 3 tablas dinámicas para LatAm...")
+                print("📊 Creating pivot tables for LatAm analysis...")
+                logger.info("  Creating 3 pivot tables for LatAm...")
                 try:
                     import win32com.client
                     
                     abs_path = os.path.abspath(output_filename)
-                    logger.debug(f"  Abriendo Excel en: {abs_path}")
+                    logger.debug(f"  Opening Excel at: {abs_path}")
                     
                     excel = win32com.client.Dispatch("Excel.Application")
                     excel.Visible = False
@@ -1620,56 +1621,56 @@ def generate_report(parent, option, selected_months, year):
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
                     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    # TABLA 1
-                    logger.debug("  Creando Tabla 1: USD por País/Cliente")
+                    # PIVOT 1
+                    logger.debug("  Creating Pivot 1: USD by Country / Client")
                     ws_p1 = wb.Sheets.Add()
-                    ws_p1.Name = "P1_USD_Pais_Cliente"
-                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_PaisCliente")
+                    ws_p1.Name = "P1_USD_Country_Client"
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_CountryClient")
                     pt1.PivotFields("Country").Orientation = 1
                     pt1.PivotFields("Client").Orientation = 1
                     df1 = pt1.PivotFields("Total_USD")
                     df1.Orientation = 4
                     df1.Function = -4157
                     df1.NumberFormat = "#,##0.00"
-                    df1.Name = "Suma de Total_USD"
+                    df1.Name = "Sum of Total_USD"
                     pt1.TableStyle2 = "PivotStyleMedium9"
-                    pt1.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
-                    ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por País (desglosado por Cliente)"
+                    pt1.PivotFields("Country").AutoSort(2, "Sum of Total_USD")
+                    ws_p1.Range("A1").Value = "1) Sum of USD Transfers by Country (broken down by Client)"
                     ws_p1.Range("A1").Font.Size = 14
                     ws_p1.Range("A1").Font.Bold = True
                     
-                    # TABLA 2
-                    logger.debug("  Creando Tabla 2: Conteo por País/Cliente")
+                    # PIVOT 2
+                    logger.debug("  Creating Pivot 2: Count by Country / Client")
                     ws_p2 = wb.Sheets.Add()
-                    ws_p2.Name = "P2_Count_Pais_Cliente"
-                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_PaisCliente")
+                    ws_p2.Name = "P2_Count_Country_Client"
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_CountryClient")
                     pt2.PivotFields("Country").Orientation = 1
                     pt2.PivotFields("Client").Orientation = 1
                     df2 = pt2.PivotFields("Currency")
                     df2.Orientation = 4
                     df2.Function = -4112
                     df2.NumberFormat = "#,##0"
-                    df2.Name = "Cuenta de Total_USD"
+                    df2.Name = "Count of Transactions"
                     pt2.TableStyle2 = "PivotStyleMedium9"
-                    pt2.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
-                    ws_p2.Range("A1").Value = "2) Número Total de Transacciones por País (desglosado por Cliente)"
+                    pt2.PivotFields("Country").AutoSort(2, "Count of Transactions")
+                    ws_p2.Range("A1").Value = "2) Total Number of Transactions by Country (broken down by Client)"
                     ws_p2.Range("A1").Font.Size = 14
                     ws_p2.Range("A1").Font.Bold = True
                     
-                    # TABLA 3
-                    logger.debug("  Creando Tabla 3: Total USD por País")
+                    # PIVOT 3
+                    logger.debug("  Creating Pivot 3: Total USD by Country")
                     ws_p3 = wb.Sheets.Add()
-                    ws_p3.Name = "P3_USD_por_Pais"
-                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_USD_Pais")
+                    ws_p3.Name = "P3_USD_by_Country"
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_USD_Country")
                     pt3.PivotFields("Country").Orientation = 1
                     df3 = pt3.PivotFields("Total_USD")
                     df3.Orientation = 4
                     df3.Function = -4157
                     df3.NumberFormat = "#,##0.00"
-                    df3.Name = "Suma de Total_USD"
+                    df3.Name = "Sum of Total_USD"
                     pt3.TableStyle2 = "PivotStyleMedium9"
-                    pt3.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
-                    ws_p3.Range("A1").Value = "3) Suma de Transferencias USD por País"
+                    pt3.PivotFields("Country").AutoSort(2, "Sum of Total_USD")
+                    ws_p3.Range("A1").Value = "3) Sum of USD Transfers by Country"
                     ws_p3.Range("A1").Font.Size = 14
                     ws_p3.Range("A1").Font.Bold = True
                     
@@ -1677,33 +1678,33 @@ def generate_report(parent, option, selected_months, year):
                     wb.Close()
                     excel.Quit()
                     
-                    logger.info("  ✓ 3 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ 3 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ P1: USD por País (desglosado por Cliente)")
-                    print(f"   ✓ P2: Conteo de transacciones por País y Cliente")
-                    print(f"   ✓ P3: Total USD por País\n")
+                    logger.info("  ✓ 3 Pivot tables created successfully")
+                    print(f"   ✓ 3 Pivot tables created successfully")
+                    print(f"   ✓ P1: USD by Country (broken down by Client)")
+                    print(f"   ✓ P2: Transaction count by Country and Client")
+                    print(f"   ✓ P3: Total USD by Country\n")
                     
-                    msg = "Reporte LatAm generado con 3 tablas dinámicas"
+                    msg = "LatAm report generated with 3 pivot tables"
                     
                 except ImportError:
-                    logger.warning("  win32com no disponible")
-                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
-                    msg = "Reporte LatAm generado (sin tablas dinámicas - instala pywin32)"
+                    logger.warning("  win32com not available")
+                    print("   ⚠ win32com not available — generating without pivot tables")
+                    msg = "LatAm report generated (no pivot tables — install pywin32)"
                 except Exception as e:
-                    logger.error(f"  Error al crear tablas dinámicas: {str(e)}")
-                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
-                    msg = "Reporte LatAm generado (error en tablas dinámicas)"
+                    logger.error(f"  Error creating pivot tables: {str(e)}")
+                    print(f"   ⚠ Error creating pivot tables: {str(e)}")
+                    msg = "LatAm report generated (pivot table error)"
             
             elif option == 3:
-                logger.info("  → Procesando Opción 3: Conteo de Transacciones")
+                logger.info("  → Processing Option 3: Transaction Count")
                 df_final = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
-                logger.info(f"  Grupos generados: {len(df_final)}")
+                logger.info(f"  Groups generated: {len(df_final)}")
                 
                 output_filename = f'Transaction_Count_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final, output_filename, 'Transaction Count')
                 
-                print("📊 Creando tabla dinámica real de Excel...")
-                logger.info("  Creando 2 tablas dinámicas...")
+                print("📊 Creating Excel pivot tables...")
+                logger.info("  Creating 2 pivot tables...")
                 try:
                     import win32com.client
                     
@@ -1719,7 +1720,7 @@ def generate_report(parent, option, selected_months, year):
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
                     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    logger.debug("  Creando Tabla 1: Total por Cliente")
+                    logger.debug("  Creating Pivot 1: Total by Client")
                     ws_pivot1 = wb.Sheets.Add()
                     ws_pivot1.Name = "Pivot_Analysis"
                     pivot_table1 = pivot_cache.CreatePivotTable(TableDestination=ws_pivot1.Range("A3"), TableName="PivotTable_ClientSummary")
@@ -1728,14 +1729,14 @@ def generate_report(parent, option, selected_months, year):
                     data_field1.Orientation = 4
                     data_field1.Function = -4157
                     data_field1.NumberFormat = "#,##0"
-                    data_field1.Name = "Suma de Total_Number_of_Transactions"
+                    data_field1.Name = "Sum of Total_Number_of_Transactions"
                     pivot_table1.TableStyle2 = "PivotStyleMedium9"
-                    pivot_table1.PivotFields("Client").AutoSort(2, "Suma de Total_Number_of_Transactions")
-                    ws_pivot1.Range("A1").Value = "Análisis: Total de Transacciones por Cliente"
+                    pivot_table1.PivotFields("Client").AutoSort(2, "Sum of Total_Number_of_Transactions")
+                    ws_pivot1.Range("A1").Value = "Analysis: Total Transactions by Client"
                     ws_pivot1.Range("A1").Font.Size = 14
                     ws_pivot1.Range("A1").Font.Bold = True
                     
-                    logger.debug("  Creando Tabla 2: Total por Moneda")
+                    logger.debug("  Creating Pivot 2: Total by Currency")
                     ws_pivot2 = wb.Sheets.Add()
                     ws_pivot2.Name = "Pivot_Currency_Summary"
                     pivot_table2 = pivot_cache.CreatePivotTable(TableDestination=ws_pivot2.Range("A3"), TableName="PivotTable_CurrencySummary")
@@ -1744,10 +1745,10 @@ def generate_report(parent, option, selected_months, year):
                     data_field2.Orientation = 4
                     data_field2.Function = -4157
                     data_field2.NumberFormat = "#,##0"
-                    data_field2.Name = "Suma de Total_Number_of_Transactions"
+                    data_field2.Name = "Sum of Total_Number_of_Transactions"
                     pivot_table2.TableStyle2 = "PivotStyleMedium9"
-                    pivot_table2.PivotFields("Currency").AutoSort(2, "Suma de Total_Number_of_Transactions")
-                    ws_pivot2.Range("A1").Value = "Resumen Total por Moneda"
+                    pivot_table2.PivotFields("Currency").AutoSort(2, "Sum of Total_Number_of_Transactions")
+                    ws_pivot2.Range("A1").Value = "Total Summary by Currency"
                     ws_pivot2.Range("A1").Font.Size = 14
                     ws_pivot2.Range("A1").Font.Bold = True
                     
@@ -1755,36 +1756,36 @@ def generate_report(parent, option, selected_months, year):
                     wb.Close()
                     excel.Quit()
                     
-                    logger.info("  ✓ 2 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ Hoja 1: 'Pivot_Analysis' - Total por Cliente")
-                    print(f"   ✓ Hoja 2: 'Pivot_Currency_Summary' - Total por Moneda\n")
-                    msg = "Reporte de conteo generado con tablas dinámicas"
+                    logger.info("  ✓ 2 Pivot tables created successfully")
+                    print(f"   ✓ Pivot tables created successfully")
+                    print(f"   ✓ Sheet 1: 'Pivot_Analysis' — Total by Client")
+                    print(f"   ✓ Sheet 2: 'Pivot_Currency_Summary' — Total by Currency\n")
+                    msg = "Count report generated with pivot tables"
                     
                 except ImportError:
-                    logger.warning("  win32com no disponible")
-                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
-                    msg = "Reporte de conteo generado (sin tablas dinámicas - instala pywin32)"
+                    logger.warning("  win32com not available")
+                    print("   ⚠ win32com not available — generating without pivot tables")
+                    msg = "Count report generated (no pivot tables — install pywin32)"
                 except Exception as e:
-                    logger.error(f"  Error al crear tablas dinámicas: {str(e)}")
-                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
-                    msg = "Reporte de conteo generado (error en tablas dinámicas)"
+                    logger.error(f"  Error creating pivot tables: {str(e)}")
+                    print(f"   ⚠ Error creating pivot tables: {str(e)}")
+                    msg = "Count report generated (pivot table error)"
             
             elif option == 4:
-                logger.info("  → Procesando Opción 4: Reporte de Cumplimiento")
-                paises_criticos = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
-                logger.info(f"  Filtrando por {len(paises_criticos)} países críticos")
+                logger.info("  → Processing Option 4: Compliance Report")
+                critical_countries = ['RUSSIA', 'RUSSIAN FEDERATION', 'CUBA', 'CHINA', 'VENEZUELA']
+                logger.info(f"  Filtering by {len(critical_countries)} critical countries")
                 
-                df_final = final_df[final_df['Country'].str.upper().isin(paises_criticos)].copy()
-                logger.info(f"  ✓ Registros filtrados: {len(df_final):,}")
+                df_final = final_df[final_df['Country'].str.upper().isin(critical_countries)].copy()
+                logger.info(f"  ✓ Filtered records: {len(df_final):,}")
                 
                 column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
                 output_filename = f'Compliance_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final[column_order], output_filename, 'Compliance Q4', 'C00000')
                 
-                # CREAR 3 TABLAS DINÁMICAS PARA OPCIÓN 4
-                print("📊 Creando tablas dinámicas para análisis de cumplimiento...")
-                logger.info("  Creando 3 tablas dinámicas para cumplimiento...")
+                # CREATE 3 PIVOT TABLES FOR OPTION 4
+                print("📊 Creating pivot tables for compliance analysis...")
+                logger.info("  Creating 3 pivot tables for compliance...")
                 try:
                     import win32com.client
                     
@@ -1800,57 +1801,57 @@ def generate_report(parent, option, selected_months, year):
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
                     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    # TABLA 1: Suma USD por País → desglosado por Cliente
-                    logger.debug("  Creando Tabla 1: USD por País/Cliente")
+                    # PIVOT 1: Sum USD by Country → broken down by Client
+                    logger.debug("  Creating Pivot 1: USD by Country / Client")
                     ws_p1 = wb.Sheets.Add()
-                    ws_p1.Name = "P1_USD_Pais_Cliente"
-                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_PaisCliente")
+                    ws_p1.Name = "P1_USD_Country_Client"
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_CountryClient")
                     pt1.PivotFields("Country").Orientation = 1
                     pt1.PivotFields("Client").Orientation = 1
                     df1 = pt1.PivotFields("Total_USD")
                     df1.Orientation = 4
                     df1.Function = -4157
                     df1.NumberFormat = "#,##0.00"
-                    df1.Name = "Suma de Total_USD"
+                    df1.Name = "Sum of Total_USD"
                     pt1.TableStyle2 = "PivotStyleMedium9"
-                    pt1.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
-                    ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por País (desglosado por Cliente)"
+                    pt1.PivotFields("Country").AutoSort(2, "Sum of Total_USD")
+                    ws_p1.Range("A1").Value = "1) Sum of USD Transfers by Country (broken down by Client)"
                     ws_p1.Range("A1").Font.Size = 14
                     ws_p1.Range("A1").Font.Bold = True
                     
-                    # TABLA 2: Conteo de transacciones por País → desglosado por Cliente
-                    logger.debug("  Creando Tabla 2: Conteo por País/Cliente")
+                    # PIVOT 2: Transaction count by Country → broken down by Client
+                    logger.debug("  Creating Pivot 2: Count by Country / Client")
                     ws_p2 = wb.Sheets.Add()
-                    ws_p2.Name = "P2_Count_Pais_Cliente"
-                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_PaisCliente")
+                    ws_p2.Name = "P2_Count_Country_Client"
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_CountryClient")
                     pt2.PivotFields("Country").Orientation = 1
                     pt2.PivotFields("Client").Orientation = 1
                     df2 = pt2.PivotFields("Currency")
                     df2.Orientation = 4
                     df2.Function = -4112
                     df2.NumberFormat = "#,##0"
-                    df2.Name = "Cuenta de Total_USD"
+                    df2.Name = "Count of Transactions"
                     pt2.TableStyle2 = "PivotStyleMedium9"
-                    pt2.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
-                    ws_p2.Range("A1").Value = "2) Número Total de Transacciones por País (desglosado por Cliente)"
+                    pt2.PivotFields("Country").AutoSort(2, "Count of Transactions")
+                    ws_p2.Range("A1").Value = "2) Total Number of Transactions by Country (broken down by Client)"
                     ws_p2.Range("A1").Font.Size = 14
                     ws_p2.Range("A1").Font.Bold = True
                     
-                    # TABLA 3: Conteo por Country → desglosado por Currency
-                    logger.debug("  Creando Tabla 3: Conteo por Currency/País")
+                    # PIVOT 3: Count by Country → broken down by Currency
+                    logger.debug("  Creating Pivot 3: Count by Currency / Country")
                     ws_p3 = wb.Sheets.Add()
-                    ws_p3.Name = "P3_Count_Currency_Pais"
-                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Count_CurrencyPais")
+                    ws_p3.Name = "P3_Count_Currency_Country"
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Count_CurrencyCountry")
                     pt3.PivotFields("Country").Orientation = 1
                     pt3.PivotFields("Currency").Orientation = 1
                     df3 = pt3.PivotFields("Client")
                     df3.Orientation = 4
                     df3.Function = -4112
                     df3.NumberFormat = "#,##0"
-                    df3.Name = "Cuenta de Total_USD"
+                    df3.Name = "Count of Transactions"
                     pt3.TableStyle2 = "PivotStyleMedium9"
-                    pt3.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
-                    ws_p3.Range("A1").Value = "3) Número de Transferencias por Currency en cada País"
+                    pt3.PivotFields("Country").AutoSort(2, "Count of Transactions")
+                    ws_p3.Range("A1").Value = "3) Number of Transfers by Currency in each Country"
                     ws_p3.Range("A1").Font.Size = 14
                     ws_p3.Range("A1").Font.Bold = True
                     
@@ -1858,42 +1859,42 @@ def generate_report(parent, option, selected_months, year):
                     wb.Close()
                     excel.Quit()
                     
-                    logger.info("  ✓ 3 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ 3 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ P1: USD por País (desglosado por Cliente)")
-                    print(f"   ✓ P2: Conteo de transacciones por País y Cliente")
-                    print(f"   ✓ P3: Conteo por Currency en cada País\n")
-                    msg = "Reporte de cumplimiento generado con 3 tablas dinámicas"
+                    logger.info("  ✓ 3 Pivot tables created successfully")
+                    print(f"   ✓ 3 Pivot tables created successfully")
+                    print(f"   ✓ P1: USD by Country (broken down by Client)")
+                    print(f"   ✓ P2: Transaction count by Country and Client")
+                    print(f"   ✓ P3: Count by Currency in each Country\n")
+                    msg = "Compliance report generated with 3 pivot tables"
                     
                 except ImportError:
-                    logger.warning("  win32com no disponible")
-                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
-                    msg = "Reporte de cumplimiento generado (sin tablas dinámicas - instala pywin32)"
+                    logger.warning("  win32com not available")
+                    print("   ⚠ win32com not available — generating without pivot tables")
+                    msg = "Compliance report generated (no pivot tables — install pywin32)"
                 except Exception as e:
-                    logger.error(f"  Error al crear tablas dinámicas: {str(e)}")
-                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
-                    msg = "Reporte de cumplimiento generado (error en tablas dinámicas)"
+                    logger.error(f"  Error creating pivot tables: {str(e)}")
+                    print(f"   ⚠ Error creating pivot tables: {str(e)}")
+                    msg = "Compliance report generated (pivot table error)"
             
             elif option == 5:
-                logger.info("  → Procesando Opción 5: Análisis por Mercado y Geografía")
+                logger.info("  → Processing Option 5: Market & Geography Analysis")
                 final_df['Market_Section'] = final_df['Client'].astype(str).str[0]
                 final_df['Geography'] = final_df['Country'].apply(get_geography)
                 
-                logger.info(f"  Market Sections únicos: {final_df['Market_Section'].nunique()}")
-                logger.info(f"  Geografías únicas: {final_df['Geography'].nunique()}")
+                logger.info(f"  Unique Market Sections: {final_df['Market_Section'].nunique()}")
+                logger.info(f"  Unique Geographies: {final_df['Geography'].nunique()}")
                 
                 df_final = final_df.groupby(['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country']).agg({
                     'Transaction': 'sum', 'Total_USD': 'sum'
                 }).reset_index()
                 
-                logger.info(f"  Registros agrupados: {len(df_final):,}")
+                logger.info(f"  Grouped records: {len(df_final):,}")
                 
                 column_order = ['Client', 'Market_Section', 'Currency', 'BUDGET RATE', 'Geography', 'Country', 'Transaction', 'Total_USD']
                 output_filename = f'Market_Section_and_Geography_Analysis_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final[column_order], output_filename, 'Market Analysis', '70AD47')
                 
-                print("📊 Creando 5 tablas dinámicas para análisis estratégico...")
-                logger.info("  Creando 5 tablas dinámicas para análisis estratégico...")
+                print("📊 Creating 5 pivot tables for strategic analysis...")
+                logger.info("  Creating 5 pivot tables for strategic analysis...")
                 try:
                     import win32com.client
                     
@@ -1909,83 +1910,88 @@ def generate_report(parent, option, selected_months, year):
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
                     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    logger.debug("  Creando Tabla 1: USD por Geografía")
+                    # PIVOT 1
+                    logger.debug("  Creating Pivot 1: USD by Geography")
                     ws_p1 = wb.Sheets.Add()
-                    ws_p1.Name = "P1_USD_por_Geografia"
-                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_Geografia")
+                    ws_p1.Name = "P1_USD_by_Geography"
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_Geography")
                     pt1.PivotFields("Geography").Orientation = 1
                     df1 = pt1.PivotFields("Total_USD")
                     df1.Orientation = 4
                     df1.Function = -4157
                     df1.NumberFormat = "#,##0.00"
-                    df1.Name = "Suma de Total_USD"
+                    df1.Name = "Sum of Total_USD"
                     pt1.TableStyle2 = "PivotStyleMedium9"
-                    pt1.PivotFields("Geography").AutoSort(2, "Suma de Total_USD")
-                    ws_p1.Range("A1").Value = "1) Suma Total USD por Geografía"
+                    pt1.PivotFields("Geography").AutoSort(2, "Sum of Total_USD")
+                    ws_p1.Range("A1").Value = "1) Total USD Sum by Geography"
                     ws_p1.Range("A1").Font.Size = 14
                     ws_p1.Range("A1").Font.Bold = True
                     
-                    logger.debug("  Creando Tabla 2: Conteo por Geografía")
+                    # PIVOT 2
+                    logger.debug("  Creating Pivot 2: Count by Geography")
                     ws_p2 = wb.Sheets.Add()
-                    ws_p2.Name = "P2_Count_por_Geografia"
-                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_Geografia")
+                    ws_p2.Name = "P2_Count_by_Geography"
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_Geography")
                     pt2.PivotFields("Geography").Orientation = 1
                     df2 = pt2.PivotFields("Country")
                     df2.Orientation = 4
                     df2.Function = -4112
                     df2.NumberFormat = "#,##0"
-                    df2.Name = "Cuenta de Country"
+                    df2.Name = "Count of Country"
                     pt2.TableStyle2 = "PivotStyleMedium9"
-                    pt2.PivotFields("Geography").AutoSort(2, "Cuenta de Country")
-                    ws_p2.Range("A1").Value = "2) Número de Transacciones por Geografía"
+                    pt2.PivotFields("Geography").AutoSort(2, "Count of Country")
+                    ws_p2.Range("A1").Value = "2) Number of Transactions by Geography"
                     ws_p2.Range("A1").Font.Size = 14
                     ws_p2.Range("A1").Font.Bold = True
                     
-                    logger.debug("  Creando Tabla 3: Registros por Market Section")
+                    # PIVOT 3
+                    logger.debug("  Creating Pivot 3: Record count by Market Section")
                     ws_p3 = wb.Sheets.Add()
-                    ws_p3.Name = "P3_USD_MarketSection_Pct"
-                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Market_Pct")
+                    ws_p3.Name = "P3_Records_MarketSection"
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Market_Records")
                     pt3.PivotFields("Market_Section").Orientation = 1
                     df3 = pt3.PivotFields("Client")
                     df3.Orientation = 4
                     df3.Function = -4112
                     df3.NumberFormat = "#,##0"
-                    df3.Name = "Cantidad de Registros"
+                    df3.Name = "Number of Records"
                     pt3.TableStyle2 = "PivotStyleMedium9"
-                    pt3.PivotFields("Market_Section").AutoSort(2, "Cantidad de Registros")
-                    ws_p3.Range("A1").Value = "3) Cantidad de Registros por Market Section"
+                    pt3.PivotFields("Market_Section").AutoSort(2, "Number of Records")
+                    ws_p3.Range("A1").Value = "3) Number of Records by Market Section"
                     ws_p3.Range("A1").Font.Size = 14
                     ws_p3.Range("A1").Font.Bold = True
                     
-                    logger.debug("  Creando Tabla 4: Transacciones por Market Section")
+                    # PIVOT 4
+                    logger.debug("  Creating Pivot 4: Transactions by Market Section")
                     ws_p4 = wb.Sheets.Add()
-                    ws_p4.Name = "P4_Count_MarketSection"
-                    pt4 = pivot_cache.CreatePivotTable(TableDestination=ws_p4.Range("A3"), TableName="PT_Count_Market")
+                    ws_p4.Name = "P4_USD_MarketSection"
+                    pt4 = pivot_cache.CreatePivotTable(TableDestination=ws_p4.Range("A3"), TableName="PT_USD_Market")
                     pt4.PivotFields("Market_Section").Orientation = 1
                     df4 = pt4.PivotFields("Total_USD")
                     df4.Orientation = 4
                     df4.Function = -4157
                     df4.NumberFormat = "#,##0.00"
-                    df4.Name = "Suma de Total_USD"
+                    df4.Name = "Sum of Total_USD"
                     pt4.TableStyle2 = "PivotStyleMedium9"
-                    pt4.PivotFields("Market_Section").AutoSort(2, "Suma de Total_USD")
-                    ws_p4.Range("A1").Value = "4) Total Transacciones por Market Section"
+                    pt4.PivotFields("Market_Section").AutoSort(2, "Sum of Total_USD")
+                    ws_p4.Range("A1").Value = "4) Total Transactions by Market Section"
                     ws_p4.Range("A1").Font.Size = 14
                     ws_p4.Range("A1").Font.Bold = True
                     
-                    logger.debug("  Creando Tabla 5: USD por Región y Países")
+                    # PIVOT 5
+                    logger.debug("  Creating Pivot 5: USD by Region and Countries")
                     ws_p5 = wb.Sheets.Add()
-                    ws_p5.Name = "P5_USD_Geografia_Paises"
-                    pt5 = pivot_cache.CreatePivotTable(TableDestination=ws_p5.Range("A3"), TableName="PT_Geografia_Paises")
+                    ws_p5.Name = "P5_USD_Geography_Countries"
+                    pt5 = pivot_cache.CreatePivotTable(TableDestination=ws_p5.Range("A3"), TableName="PT_Geography_Countries")
                     pt5.PivotFields("Geography").Orientation = 1
                     pt5.PivotFields("Country").Orientation = 1
                     df5 = pt5.PivotFields("Total_USD")
                     df5.Orientation = 4
                     df5.Function = -4157
                     df5.NumberFormat = "#,##0.00"
-                    df5.Name = "Suma de Total_USD"
+                    df5.Name = "Sum of Total_USD"
                     pt5.TableStyle2 = "PivotStyleMedium9"
-                    ws_p5.Range("A1").Value = "5) Total USD por Región (desglosado por países)"
+                    ws_p5.Range("A1").Value = "5) Total USD by Region (broken down by Countries)"
                     ws_p5.Range("A1").Font.Size = 14
                     ws_p5.Range("A1").Font.Bold = True
                     
@@ -1993,95 +1999,95 @@ def generate_report(parent, option, selected_months, year):
                     wb.Close()
                     excel.Quit()
                     
-                    logger.info("  ✓ 5 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ 5 Tablas dinámicas creadas exitosamente")
-                    print(f"   ✓ P1: USD por Geografía")
-                    print(f"   ✓ P2: Conteo por Geografía")
-                    print(f"   ✓ P3: Cantidad de Registros por Market Section")
-                    print(f"   ✓ P4: Transacciones por Market Section")
-                    print(f"   ✓ P5: USD por Región y Países\n")
-                    msg = "Reporte estratégico generado con 5 tablas dinámicas"
+                    logger.info("  ✓ 5 Pivot tables created successfully")
+                    print(f"   ✓ 5 Pivot tables created successfully")
+                    print(f"   ✓ P1: USD by Geography")
+                    print(f"   ✓ P2: Count by Geography")
+                    print(f"   ✓ P3: Number of Records by Market Section")
+                    print(f"   ✓ P4: Transactions by Market Section")
+                    print(f"   ✓ P5: USD by Region and Countries\n")
+                    msg = "Strategic report generated with 5 pivot tables"
                     
                 except ImportError:
-                    logger.warning("  win32com no disponible")
-                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
-                    msg = "Reporte estratégico generado (sin tablas dinámicas - instala pywin32)"
+                    logger.warning("  win32com not available")
+                    print("   ⚠ win32com not available — generating without pivot tables")
+                    msg = "Strategic report generated (no pivot tables — install pywin32)"
                 except Exception as e:
-                    logger.error(f"  Error al crear tablas dinámicas: {str(e)}")
-                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
-                    msg = "Reporte estratégico generado (error en tablas dinámicas)"
+                    logger.error(f"  Error creating pivot tables: {str(e)}")
+                    print(f"   ⚠ Error creating pivot tables: {str(e)}")
+                    msg = "Strategic report generated (pivot table error)"
             
-            # GUARDADO FINAL
-            print("💾 Guardando archivo Excel...")
-            status_label.config(text="💾 Guardando archivo Excel...")
+            # FINAL SAVE
+            print("💾 Saving Excel file...")
+            status_label.config(text="💾 Saving Excel file...")
             progress_window.update()
             
             progress_window.destroy()
             
-            # RESUMEN FINAL CON LOGGING
+            # FINAL SUMMARY WITH LOGGING
             end_time = datetime.now()
             duration = (end_time - start_time).total_seconds()
             
             logger.info("="*80)
-            logger.info("✅ REPORTE COMPLETADO EXITOSAMENTE")
-            logger.info(f"  Opción: {option}")
-            logger.info(f"  Archivo: {output_filename}")
-            logger.info(f"  Archivos procesados: {stats['crudos']}")
-            logger.info(f"  Total registros: {len(final_df):,}")
+            logger.info("✅ REPORT COMPLETED SUCCESSFULLY")
+            logger.info(f"  Option: {option}")
+            logger.info(f"  File: {output_filename}")
+            logger.info(f"  Files processed: {stats['crudos']}")
+            logger.info(f"  Total records: {len(final_df):,}")
             logger.info(f"  Total USD: ${final_df['Total_USD'].sum():,.2f}")
-            logger.info(f"  Duración: {duration:.2f} segundos ({duration/60:.2f} minutos)")
+            logger.info(f"  Duration: {duration:.2f} seconds ({duration/60:.2f} minutes)")
             logger.info("="*80)
             
             print("\n" + "="*60)
             print(f"✅ {msg.upper()}")
-            print(f"📄 Archivo: {output_filename}")
-            print(f"📊 Archivos procesados: {stats['crudos']}")
-            print(f"📈 Total registros: {len(final_df):,}")
-            print(f"⏱  Duración: {duration:.2f} segundos")
+            print(f"📄 File: {output_filename}")
+            print(f"📊 Files processed: {stats['crudos']}")
+            print(f"📈 Total records: {len(final_df):,}")
+            print(f"⏱  Duration: {duration:.2f} seconds")
             print("="*60 + "\n")
             
-            messagebox.showinfo("¡Éxito!", 
+            messagebox.showinfo("Success!", 
                 f"✅ {msg}\n\n"
-                f"📄 Archivo: {output_filename}\n"
-                f"📊 Archivos procesados: {stats['crudos']}\n"
-                f"📈 Total de registros: {len(final_df):,}\n"
-                f"⏱  Tiempo: {duration:.1f}s")
+                f"📄 File: {output_filename}\n"
+                f"📊 Files processed: {stats['crudos']}\n"
+                f"📈 Total records: {len(final_df):,}\n"
+                f"⏱  Time: {duration:.1f}s")
         
         except FileNotFoundError as e:
             progress_window.destroy()
             logger.error("="*80)
-            logger.error("❌ ERROR: ARCHIVO NO ENCONTRADO")
+            logger.error("❌ ERROR: FILE NOT FOUND")
             logger.error(f"  {str(e)}")
             logger.error("="*80)
-            print(f"\n❌ ERROR: Archivo no encontrado - {str(e)}\n")
-            messagebox.showerror("Archivo no encontrado", 
-                f"No se pudo encontrar el archivo necesario:\n\n{str(e)}\n\n"
-                f"Verifica que la estructura de carpetas sea correcta.")
+            print(f"\n❌ ERROR: File not found — {str(e)}\n")
+            messagebox.showerror("File Not Found", 
+                f"The required file could not be found:\n\n{str(e)}\n\n"
+                f"Please verify the folder structure is correct.")
         
         except KeyError as e:
             progress_window.destroy()
             logger.error("="*80)
-            logger.error("❌ ERROR: COLUMNA FALTANTE")
-            logger.error(f"  Columna: {str(e)}")
-            logger.error("  Verifica que los archivos tengan la estructura correcta")
+            logger.error("❌ ERROR: MISSING COLUMN")
+            logger.error(f"  Column: {str(e)}")
+            logger.error("  Verify that files have the correct structure")
             logger.error("="*80)
-            print(f"\n❌ ERROR: Columna faltante - {str(e)}\n")
-            messagebox.showerror("Columna faltante", 
-                f"Falta una columna necesaria en los datos:\n\n{str(e)}\n\n"
-                f"Verifica que los archivos Excel/CSV tengan todas las columnas requeridas.")
+            print(f"\n❌ ERROR: Missing column — {str(e)}\n")
+            messagebox.showerror("Missing Column", 
+                f"A required column is missing in the data:\n\n{str(e)}\n\n"
+                f"Please verify that all Excel/CSV files have the required columns.")
         
         except Exception as e:
             progress_window.destroy()
             logger.error("="*80)
-            logger.error("❌ ERROR INESPERADO")
-            logger.error(f"  Tipo: {type(e).__name__}")
-            logger.error(f"  Mensaje: {str(e)}")
+            logger.error("❌ UNEXPECTED ERROR")
+            logger.error(f"  Type: {type(e).__name__}")
+            logger.error(f"  Message: {str(e)}")
             logger.error("="*80)
-            logger.debug(f"Stack trace completo:\n{traceback.format_exc()}")
-            print(f"\n❌ ERROR INESPERADO: {str(e)}\n")
+            logger.debug(f"Full stack trace:\n{traceback.format_exc()}")
+            print(f"\n❌ UNEXPECTED ERROR: {str(e)}\n")
             messagebox.showerror("Error", 
-                f"Ocurrió un error inesperado:\n\n{type(e).__name__}: {str(e)}\n\n"
-                f"Revisa el archivo de log en la carpeta logs/ para más detalles.")
+                f"An unexpected error occurred:\n\n{type(e).__name__}: {str(e)}\n\n"
+                f"Check the log file in the logs/ folder for more details.")
         
         finally:
             parent.deiconify()
@@ -2089,48 +2095,48 @@ def generate_report(parent, option, selected_months, year):
     progress_window.after(100, do_work)
 
 # ═══════════════════════════════════════════════════════════
-# FUNCIONES AUXILIARES CON LOGGING
+# HELPER FUNCTIONS WITH LOGGING
 # ═══════════════════════════════════════════════════════════
 
-@safe_execute("Carga de tasas de cambio")
+@safe_execute("Loading exchange rates")
 def load_forex():
-    """Carga el archivo de tasas de cambio con validación"""
+    """Loads the exchange-rate file with validation."""
     forex_path = 'Transactions/Copia de 2023 Budget FX Rates.xlsx'
-    logger.info(f"  Ruta: {forex_path}")
+    logger.info(f"  Path: {forex_path}")
     
     if not os.path.exists(forex_path):
-        logger.error(f"  ✗ Archivo no existe: {forex_path}")
-        raise FileNotFoundError(f"No se encontró: {forex_path}")
+        logger.error(f"  ✗ File does not exist: {forex_path}")
+        raise FileNotFoundError(f"File not found: {forex_path}")
     
     forex_df = pd.read_excel(forex_path, skiprows=6)
-    logger.info(f"  ✓ Filas cargadas: {len(forex_df)}")
+    logger.info(f"  ✓ Rows loaded: {len(forex_df)}")
     
     forex_df.columns = forex_df.columns.str.strip()
     forex_df['BUDGET RATE'] = forex_df['BUDGET RATE'].apply(clean_currency)
     
-    logger.info(f"  ✓ Columnas: {list(forex_df.columns)}")
+    logger.info(f"  ✓ Columns: {list(forex_df.columns)}")
     logger.debug(f"  Sample rates: {forex_df.head(3).to_dict('records')}")
     
     return forex_df
 
 def get_files_for_months(months, year):
-    """Busca archivos en las carpetas de los meses especificados"""
-    logger.info(f"  Buscando en {len(months)} carpetas...")
+    """Searches for files in the specified month folders."""
+    logger.info(f"  Searching in {len(months)} folders...")
     all_files = []
     
     for mes in months:
         ruta = os.path.join(f'Transactions/transacciones/{year}', mes, "**/*.*")
         files_in_month = glob.glob(ruta, recursive=True)
         all_files.extend(files_in_month)
-        logger.debug(f"    {mes}: {len(files_in_month)} archivos")
+        logger.debug(f"    {mes}: {len(files_in_month)} files")
     
-    logger.info(f"  ✓ Total archivos encontrados: {len(all_files)}")
+    logger.info(f"  ✓ Total files found: {len(all_files)}")
     return all_files
 
-@safe_execute("Procesamiento de archivos")
+@safe_execute("File processing")
 def process_files(all_files):
-    """Procesa lista de archivos Excel/CSV con logging detallado"""
-    logger.info(f"  Archivos a revisar: {len(all_files)}")
+    """Processes a list of Excel/CSV files with detailed logging."""
+    logger.info(f"  Files to review: {len(all_files)}")
     
     li = []
     procesados = 0
@@ -2138,58 +2144,58 @@ def process_files(all_files):
     errores = 0
     
     for idx, filename in enumerate(all_files, 1):
-        # Ignorar archivos del sistema
+        # Skip system files
         if "Copia de 2023 Budget FX Rates" in filename or "~$" in filename:
-            logger.debug(f"  [{idx}/{len(all_files)}] Ignorado (sistema): {Path(filename).name}")
+            logger.debug(f"  [{idx}/{len(all_files)}] Skipped (system): {Path(filename).name}")
             continue
         
         try:
             file_path = Path(filename)
-            logger.debug(f"  [{idx}/{len(all_files)}] Procesando: {file_path.name}")
+            logger.debug(f"  [{idx}/{len(all_files)}] Processing: {file_path.name}")
             
-            # Leer archivo según extensión
+            # Read file according to extension
             if filename.endswith('.csv'):
                 df = pd.read_csv(filename, index_col=None, header=0, sep=None, engine='python')
             elif filename.endswith('.xlsx'):
                 df = pd.read_excel(filename, index_col=None, header=0)
             else:
-                logger.debug(f"    ⏭ Extensión no soportada: {file_path.suffix}")
+                logger.debug(f"    ⏭ Unsupported extension: {file_path.suffix}")
                 continue
             
             df.columns = df.columns.str.strip()
             
-            # Verificar si ya fue procesado
+            # Check if already processed
             if 'BUDGET RATE' in df.columns or 'Total_USD' in df.columns:
                 procesados += 1
-                logger.debug(f"    ⏭ Ya procesado (contiene BUDGET RATE o Total_USD)")
+                logger.debug(f"    ⏭ Already processed (contains BUDGET RATE or Total_USD)")
                 continue
             
-            # Verificar columna requerida
+            # Check required column
             if 'Transaction' not in df.columns:
                 errores += 1
-                logger.warning(f"    ⚠ Falta columna 'Transaction' en {file_path.name}")
+                logger.warning(f"    ⚠ Missing 'Transaction' column in {file_path.name}")
                 continue
             
-            # Procesar y agregar
+            # Process and append
             df['Transaction'] = df['Transaction'].apply(clean_currency)
             crudos += 1
             li.append(df)
-            logger.debug(f"    ✓ Agregado: {len(df):,} registros")
+            logger.debug(f"    ✓ Added: {len(df):,} records")
         
         except pd.errors.EmptyDataError:
             errores += 1
-            logger.warning(f"    ⚠ Archivo vacío: {Path(filename).name}")
+            logger.warning(f"    ⚠ Empty file: {Path(filename).name}")
         except Exception as e:
             errores += 1
-            logger.error(f"    ❌ Error en {Path(filename).name}: {str(e)}")
+            logger.error(f"    ❌ Error in {Path(filename).name}: {str(e)}")
     
     total_records = sum(len(df) for df in li)
     
-    logger.info("  ✓ Resumen de procesamiento:")
-    logger.info(f"    - Archivos crudos procesados: {crudos}")
-    logger.info(f"    - Archivos ya procesados (ignorados): {procesados}")
-    logger.info(f"    - Archivos con errores: {errores}")
-    logger.info(f"    - Total registros combinados: {total_records:,}")
+    logger.info("  ✓ Processing summary:")
+    logger.info(f"    - Raw files processed: {crudos}")
+    logger.info(f"    - Already processed (skipped): {procesados}")
+    logger.info(f"    - Files with errors: {errores}")
+    logger.info(f"    - Total combined records: {total_records:,}")
     
     return li, {'procesados': procesados, 'crudos': crudos, 'errores': errores}
 
@@ -2198,11 +2204,10 @@ def process_files(all_files):
 # ═══════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
-    logger.info("Iniciando interfaz gráfica...")
+    logger.info("Starting graphical interface...")
     root = tk.Tk()
     app = MainMenuGUI(root)
-    logger.info("GUI inicializada correctamente")
-    logger.info("Esperando interacción del usuario...\n")
+    logger.info("GUI initialized correctly")
+    logger.info("Waiting for user interaction...\n")
     root.mainloop()
-    logger.info("Aplicación cerrada por el usuario")
-
+    logger.info("Application closed by the user")
