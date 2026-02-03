@@ -1,4 +1,5 @@
 
+
 # import pandas as pd
 # import os
 # import glob
@@ -524,7 +525,6 @@
 #                 output_filename = f'Transactions_by_Client_USD_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
 #                 save_with_format(grouped_df, output_filename, "Transactions by Client")
 
-#                 # ── 3 tablas dinámicas para Opción 1 ──
 #                 print("📊 Creando tablas dinámicas para Opción 1...")
 #                 try:
 #                     create_option1_pivots(output_filename, grouped_df)
@@ -545,7 +545,121 @@
 #                 column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
 #                 output_filename = f'LatAm_Leaders_Filter_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
 #                 save_with_format(df_final[column_order], output_filename, 'LatAm Leaders')
-#                 msg = "Reporte LatAm generado"
+                
+#                 # CREAR 3 TABLAS DINÁMICAS PARA OPCIÓN 2
+#                 print("📊 Creando tablas dinámicas para análisis LatAm...")
+#                 try:
+#                     import win32com.client
+                    
+#                     abs_path = os.path.abspath(output_filename)
+                    
+#                     excel = win32com.client.Dispatch("Excel.Application")
+#                     excel.Visible = False
+#                     excel.DisplayAlerts = False
+                    
+#                     wb = excel.Workbooks.Open(abs_path)
+#                     ws_data = wb.Sheets("LatAm Leaders")
+                    
+#                     last_row = ws_data.UsedRange.Rows.Count
+#                     last_col = ws_data.UsedRange.Columns.Count
+#                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
+                    
+#                     pivot_cache = wb.PivotCaches().Create(
+#                         SourceType=1,
+#                         SourceData=data_range
+#                     )
+                    
+#                     # TABLA 1: Suma USD por País → desglosado por Cliente
+#                     ws_p1 = wb.Sheets.Add()
+#                     ws_p1.Name = "P1_USD_Pais_Cliente"
+                    
+#                     pt1 = pivot_cache.CreatePivotTable(
+#                         TableDestination=ws_p1.Range("A3"),
+#                         TableName="PT_USD_PaisCliente"
+#                     )
+                    
+#                     pt1.PivotFields("Country").Orientation = 1
+#                     pt1.PivotFields("Client").Orientation = 1
+                    
+#                     df1 = pt1.PivotFields("Total_USD")
+#                     df1.Orientation = 4
+#                     df1.Function = -4157
+#                     df1.NumberFormat = "#,##0.00"
+#                     df1.Name = "Suma de Total_USD"
+                    
+#                     pt1.TableStyle2 = "PivotStyleMedium9"
+#                     pt1.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
+                    
+#                     ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por País (desglosado por Cliente)"
+#                     ws_p1.Range("A1").Font.Size = 14
+#                     ws_p1.Range("A1").Font.Bold = True
+                    
+#                     # TABLA 2: Conteo de transacciones por País → desglosado por Cliente
+#                     ws_p2 = wb.Sheets.Add()
+#                     ws_p2.Name = "P2_Count_Pais_Cliente"
+                    
+#                     pt2 = pivot_cache.CreatePivotTable(
+#                         TableDestination=ws_p2.Range("A3"),
+#                         TableName="PT_Count_PaisCliente"
+#                     )
+                    
+#                     pt2.PivotFields("Country").Orientation = 1
+#                     pt2.PivotFields("Client").Orientation = 1
+                    
+#                     df2 = pt2.PivotFields("Currency")
+#                     df2.Orientation = 4
+#                     df2.Function = -4112
+#                     df2.NumberFormat = "#,##0"
+#                     df2.Name = "Cuenta de Total_USD"
+                    
+#                     pt2.TableStyle2 = "PivotStyleMedium9"
+#                     pt2.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
+                    
+#                     ws_p2.Range("A1").Value = "2) Número Total de Transacciones por País (desglosado por Cliente)"
+#                     ws_p2.Range("A1").Font.Size = 14
+#                     ws_p2.Range("A1").Font.Bold = True
+                    
+#                     # TABLA 3: Suma USD por País (simple, sin desglose)
+#                     ws_p3 = wb.Sheets.Add()
+#                     ws_p3.Name = "P3_USD_por_Pais"
+                    
+#                     pt3 = pivot_cache.CreatePivotTable(
+#                         TableDestination=ws_p3.Range("A3"),
+#                         TableName="PT_USD_Pais"
+#                     )
+                    
+#                     pt3.PivotFields("Country").Orientation = 1
+                    
+#                     df3 = pt3.PivotFields("Total_USD")
+#                     df3.Orientation = 4
+#                     df3.Function = -4157
+#                     df3.NumberFormat = "#,##0.00"
+#                     df3.Name = "Suma de Total_USD"
+                    
+#                     pt3.TableStyle2 = "PivotStyleMedium9"
+#                     pt3.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
+                    
+#                     ws_p3.Range("A1").Value = "3) Suma de Transferencias USD por País"
+#                     ws_p3.Range("A1").Font.Size = 14
+#                     ws_p3.Range("A1").Font.Bold = True
+                    
+#                     wb.Save()
+#                     wb.Close()
+#                     excel.Quit()
+                    
+#                     print(f"   ✓ 3 Tablas dinámicas creadas exitosamente")
+#                     print(f"   ✓ P1: USD por País (desglosado por Cliente)")
+#                     print(f"   ✓ P2: Conteo de transacciones por País y Cliente")
+#                     print(f"   ✓ P3: Total USD por País\n")
+                    
+#                     msg = "Reporte LatAm generado con 3 tablas dinámicas"
+                    
+#                 except ImportError:
+#                     print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
+#                     msg = "Reporte LatAm generado (sin tablas dinámicas - instala pywin32)"
+#                 except Exception as e:
+#                     print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
+#                     msg = "Reporte LatAm generado (error en tablas dinámicas)"
             
 #             elif option == 3:
 #                 df_final = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
@@ -724,7 +838,7 @@
 #                     ws_p2.Range("A1").Font.Size = 14
 #                     ws_p2.Range("A1").Font.Bold = True
                     
-#                     # TABLA 3 — corregida: xlCount sobre Client
+#                     # TABLA 3
 #                     ws_p3 = wb.Sheets.Add()
 #                     ws_p3.Name = "P3_USD_MarketSection_Pct"
                     
@@ -1010,192 +1124,122 @@ def save_with_format(df, filename, sheet_name, header_color='4472C4'):
 
 
 def create_option1_pivots(output_filename, grouped_df_raw):
-    """
-    Crea 3 tablas dinámicas / hojas para la Opción 1.
-    grouped_df_raw = final_df agrupado con columnas: Client, Currency, BUDGET RATE, Country, Transaction, Total_USD
-    
-    Pivot 1 (win32com): Suma Total_USD → Filas: Client + Country  (igual a la imagen)
-    Pivot 2 (win32com): Conteo de transacciones por Cliente → xlCount sobre Country
-    Pivot 3 (openpyxl): % del total por Cliente — dos columnas exactas, calculado en Python
-    """
+    """Crea 3 tablas dinámicas para la Opción 1"""
     import win32com.client as win32
 
     abs_path = os.path.abspath(output_filename)
-
-    # ── abrir Excel invisible ──
     excel = win32.Dispatch("Excel.Application")
     excel.Visible = False
     excel.DisplayAlerts = False
     wb = excel.Workbooks.Open(abs_path)
     ws_data = wb.Sheets("Transactions by Client")
 
-    # ── rango fuente ──
     last_row = ws_data.UsedRange.Rows.Count
     last_col = ws_data.UsedRange.Columns.Count
     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
-
     pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
 
-    # ════════════════════════════════════════════════════════
-    # TABLA 1 — Suma de Total_USD por Cliente / País
-    # Estructura idéntica a la imagen: Client (padre) → Country (hijo)
-    # ════════════════════════════════════════════════════════
+    # TABLA 1
     ws_p1 = wb.Sheets.Add()
     ws_p1.Name = "P1_USD_Cliente_Pais"
-
-    pt1 = pivot_cache.CreatePivotTable(
-        TableDestination=ws_p1.Range("A3"),
-        TableName="PT_USD_ClientePais"
-    )
-
-    # Filas: Client (nivel superior) y Country (nivel inferior)
-    pt1.PivotFields("Client").Orientation  = 1   # xlRowField
-    pt1.PivotFields("Country").Orientation = 1   # xlRowField  → sub-fila automática
-
-    # Valor: suma de Total_USD
+    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_ClientePais")
+    pt1.PivotFields("Client").Orientation = 1
+    pt1.PivotFields("Country").Orientation = 1
     d1 = pt1.PivotFields("Total_USD")
-    d1.Orientation  = 4       # xlDataField
-    d1.Function     = -4157   # xlSum
-    d1.NumberFormat  = "#,##0.00"
-    d1.Name         = "Suma de Total_USD"
-
+    d1.Orientation = 4
+    d1.Function = -4157
+    d1.NumberFormat = "#,##0.00"
+    d1.Name = "Suma de Total_USD"
     pt1.TableStyle2 = "PivotStyleMedium9"
-    pt1.PivotFields("Client").AutoSort(2, "Suma de Total_USD")   # desc por total
-
-    # Título
-    ws_p1.Range("A1").Value     = "1) Suma de Transferencias USD por Cliente (desglosado por País)"
+    pt1.PivotFields("Client").AutoSort(2, "Suma de Total_USD")
+    ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por Cliente (desglosado por País)"
     ws_p1.Range("A1").Font.Size = 14
     ws_p1.Range("A1").Font.Bold = True
 
-    # ════════════════════════════════════════════════════════
-    # TABLA 2 — Número total de transacciones por Cliente
-    # xlCount sobre "Country" → cuenta cada fila (= cada transacción agrupada)
-    # ════════════════════════════════════════════════════════
+    # TABLA 2
     ws_p2 = wb.Sheets.Add()
     ws_p2.Name = "P2_Conteo_Cliente"
-
-    pt2 = pivot_cache.CreatePivotTable(
-        TableDestination=ws_p2.Range("A3"),
-        TableName="PT_Conteo_Cliente"
-    )
-
-    pt2.PivotFields("Client").Orientation = 1   # xlRowField
-
+    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Conteo_Cliente")
+    pt2.PivotFields("Client").Orientation = 1
     d2 = pt2.PivotFields("Country")
-    d2.Orientation  = 4       # xlDataField
-    d2.Function     = -4112   # xlCount
-    d2.NumberFormat  = "#,##0"
-    d2.Name         = "Número de Transacciones"
-
+    d2.Orientation = 4
+    d2.Function = -4112
+    d2.NumberFormat = "#,##0"
+    d2.Name = "Número de Transacciones"
     pt2.TableStyle2 = "PivotStyleMedium9"
     pt2.PivotFields("Client").AutoSort(2, "Número de Transacciones")
-
-    ws_p2.Range("A1").Value     = "2) Número Total de Transacciones por Cliente"
+    ws_p2.Range("A1").Value = "2) Número Total de Transacciones por Cliente"
     ws_p2.Range("A1").Font.Size = 14
     ws_p2.Range("A1").Font.Bold = True
 
-    # ── guardar y cerrar Excel ──
     wb.Save()
     wb.Close()
     excel.Quit()
 
-    # ════════════════════════════════════════════════════════
-    # TABLA 3 — % del Total por Cliente (dos columnas exactas)
-    # Se calcula en pandas y se escribe con openpyxl para evitar
-    # el bug de xlPercentOfTotal / #N/A.
-    # ════════════════════════════════════════════════════════
+    # TABLA 3 con openpyxl
     from openpyxl import load_workbook
-    from openpyxl.styles import Font, Alignment, PatternFill, Border, Side, numbers
+    from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
-    # --- datos: suma USD por cliente ---
-    pct_df = (
-        grouped_df_raw.groupby("Client")["Total_USD"]
-        .sum()
-        .reset_index()
-        .rename(columns={"Total_USD": "Total_USD"})
-        .sort_values("Total_USD", ascending=False)
-        .reset_index(drop=True)
-    )
+    pct_df = grouped_df_raw.groupby("Client")["Total_USD"].sum().reset_index().sort_values("Total_USD", ascending=False).reset_index(drop=True)
     total_global = pct_df["Total_USD"].sum()
-    pct_df["% del Total"] = pct_df["Total_USD"] / total_global   # valor 0-1
+    pct_df["% del Total"] = pct_df["Total_USD"] / total_global
 
-    # --- styles ---
-    header_font   = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    header_fill   = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_align  = Alignment(horizontal="center", vertical="center")
-    left_align    = Alignment(horizontal="left",  vertical="center")
-    right_align   = Alignment(horizontal="right", vertical="center")
-    border        = Border(
-        left=Side(style="thin"), right=Side(style="thin"),
-        top =Side(style="thin"), bottom=Side(style="thin")
-    )
-    alt_fill      = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type="solid")
-    total_font    = Font(name="Calibri", size=11, bold=True)
-    total_fill    = PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+    header_align = Alignment(horizontal="center", vertical="center")
+    left_align = Alignment(horizontal="left", vertical="center")
+    right_align = Alignment(horizontal="right", vertical="center")
+    border = Border(left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin"))
+    alt_fill = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type="solid")
+    total_font = Font(name="Calibri", size=11, bold=True)
+    total_fill = PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid")
 
-    # --- abrir workbook existente y agregar hoja ---
     wb_openpyxl = load_workbook(output_filename)
     ws = wb_openpyxl.create_sheet("P3_Pct_Cliente")
-
-    # título
     ws.merge_cells("A1:B1")
-    ws["A1"].value     = "3) Participación (%) del Total USD por Cliente"
-    ws["A1"].font      = Font(name="Calibri", size=14, bold=True, color="2C3E50")
+    ws["A1"].value = "3) Participación (%) del Total USD por Cliente"
+    ws["A1"].font = Font(name="Calibri", size=14, bold=True, color="2C3E50")
     ws["A1"].alignment = Alignment(horizontal="center")
 
-    # encabezados en fila 3
     headers = ["Cliente", "% del Total"]
     for col_idx, h in enumerate(headers, 1):
         cell = ws.cell(row=3, column=col_idx, value=h)
-        cell.font      = header_font
-        cell.fill      = header_fill
+        cell.font = header_font
+        cell.fill = header_fill
         cell.alignment = header_align
-        cell.border    = border
+        cell.border = border
 
-    # datos desde fila 4
     for i, row in pct_df.iterrows():
-        row_idx = i + 4                                          # fila en Excel
-
-        # Cliente
+        row_idx = i + 4
         c1 = ws.cell(row=row_idx, column=1, value=row["Client"])
-        c1.font      = Font(name="Calibri", size=11)
+        c1.font = Font(name="Calibri", size=11)
         c1.alignment = left_align
-        c1.border    = border
-
-        # % del Total  (valor float 0-1 → formato porcentaje de Excel)
+        c1.border = border
         c2 = ws.cell(row=row_idx, column=2, value=row["% del Total"])
         c2.number_format = "0.00%"
-        c2.font          = Font(name="Calibri", size=11)
-        c2.alignment     = right_align
-        c2.border        = border
-
-        # filas alternadas
+        c2.font = Font(name="Calibri", size=11)
+        c2.alignment = right_align
+        c2.border = border
         if row_idx % 2 == 0:
             c1.fill = alt_fill
             c2.fill = alt_fill
 
-    # fila de total
     total_row = len(pct_df) + 4
     ct1 = ws.cell(row=total_row, column=1, value="TOTAL")
-    ct1.font      = total_font
-    ct1.fill      = total_fill
+    ct1.font = total_font
+    ct1.fill = total_fill
     ct1.alignment = left_align
-    ct1.border    = border
-
-    ct2 = ws.cell(row=total_row, column=2, value=1.0)          # 100 %
+    ct1.border = border
+    ct2 = ws.cell(row=total_row, column=2, value=1.0)
     ct2.number_format = "0.00%"
-    ct2.font          = total_font
-    ct2.fill          = total_fill
-    ct2.alignment     = right_align
-    ct2.border        = border
+    ct2.font = total_font
+    ct2.fill = total_fill
+    ct2.alignment = right_align
+    ct2.border = border
 
-    # anchos de columna
     ws.column_dimensions["A"].width = 38
     ws.column_dimensions["B"].width = 18
-
-    # congelar desde fila 4
     ws.freeze_panes = "A4"
-
     wb_openpyxl.save(output_filename)
     print("   ✓ P3: % del Total por Cliente creada con openpyxl")
 
@@ -1441,99 +1485,68 @@ def generate_report(parent, option, selected_months, year):
                 output_filename = f'LatAm_Leaders_Filter_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final[column_order], output_filename, 'LatAm Leaders')
                 
-                # CREAR 3 TABLAS DINÁMICAS PARA OPCIÓN 2
                 print("📊 Creando tablas dinámicas para análisis LatAm...")
                 try:
                     import win32com.client
                     
                     abs_path = os.path.abspath(output_filename)
-                    
                     excel = win32com.client.Dispatch("Excel.Application")
                     excel.Visible = False
                     excel.DisplayAlerts = False
-                    
                     wb = excel.Workbooks.Open(abs_path)
                     ws_data = wb.Sheets("LatAm Leaders")
                     
                     last_row = ws_data.UsedRange.Rows.Count
                     last_col = ws_data.UsedRange.Columns.Count
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
+                    pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    pivot_cache = wb.PivotCaches().Create(
-                        SourceType=1,
-                        SourceData=data_range
-                    )
-                    
-                    # TABLA 1: Suma USD por País → desglosado por Cliente
+                    # TABLA 1
                     ws_p1 = wb.Sheets.Add()
                     ws_p1.Name = "P1_USD_Pais_Cliente"
-                    
-                    pt1 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p1.Range("A3"),
-                        TableName="PT_USD_PaisCliente"
-                    )
-                    
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_PaisCliente")
                     pt1.PivotFields("Country").Orientation = 1
                     pt1.PivotFields("Client").Orientation = 1
-                    
                     df1 = pt1.PivotFields("Total_USD")
                     df1.Orientation = 4
                     df1.Function = -4157
                     df1.NumberFormat = "#,##0.00"
                     df1.Name = "Suma de Total_USD"
-                    
                     pt1.TableStyle2 = "PivotStyleMedium9"
                     pt1.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
-                    
                     ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por País (desglosado por Cliente)"
                     ws_p1.Range("A1").Font.Size = 14
                     ws_p1.Range("A1").Font.Bold = True
                     
-                    # TABLA 2: Conteo de transacciones por País → desglosado por Cliente
+                    # TABLA 2
                     ws_p2 = wb.Sheets.Add()
                     ws_p2.Name = "P2_Count_Pais_Cliente"
-                    
-                    pt2 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p2.Range("A3"),
-                        TableName="PT_Count_PaisCliente"
-                    )
-                    
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_PaisCliente")
                     pt2.PivotFields("Country").Orientation = 1
                     pt2.PivotFields("Client").Orientation = 1
-                    
                     df2 = pt2.PivotFields("Currency")
                     df2.Orientation = 4
                     df2.Function = -4112
                     df2.NumberFormat = "#,##0"
                     df2.Name = "Cuenta de Total_USD"
-                    
                     pt2.TableStyle2 = "PivotStyleMedium9"
                     pt2.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
-                    
                     ws_p2.Range("A1").Value = "2) Número Total de Transacciones por País (desglosado por Cliente)"
                     ws_p2.Range("A1").Font.Size = 14
                     ws_p2.Range("A1").Font.Bold = True
                     
-                    # TABLA 3: Suma USD por País (simple, sin desglose)
+                    # TABLA 3
                     ws_p3 = wb.Sheets.Add()
                     ws_p3.Name = "P3_USD_por_Pais"
-                    
-                    pt3 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p3.Range("A3"),
-                        TableName="PT_USD_Pais"
-                    )
-                    
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_USD_Pais")
                     pt3.PivotFields("Country").Orientation = 1
-                    
                     df3 = pt3.PivotFields("Total_USD")
                     df3.Orientation = 4
                     df3.Function = -4157
                     df3.NumberFormat = "#,##0.00"
                     df3.Name = "Suma de Total_USD"
-                    
                     pt3.TableStyle2 = "PivotStyleMedium9"
                     pt3.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
-                    
                     ws_p3.Range("A1").Value = "3) Suma de Transferencias USD por País"
                     ws_p3.Range("A1").Font.Size = 14
                     ws_p3.Range("A1").Font.Bold = True
@@ -1559,7 +1572,6 @@ def generate_report(parent, option, selected_months, year):
             elif option == 3:
                 df_final = final_df.groupby(['Client', 'Currency']).size().reset_index(name='Total_Number_of_Transactions')
                 output_filename = f'Transaction_Count_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
-                
                 save_with_format(df_final, output_filename, 'Transaction Count')
                 
                 print("📊 Creando tabla dinámica real de Excel...")
@@ -1567,65 +1579,43 @@ def generate_report(parent, option, selected_months, year):
                     import win32com.client
                     
                     abs_path = os.path.abspath(output_filename)
-                    
                     excel = win32com.client.Dispatch("Excel.Application")
                     excel.Visible = False
                     excel.DisplayAlerts = False
-                    
                     wb = excel.Workbooks.Open(abs_path)
                     ws_data = wb.Sheets("Transaction Count")
                     
                     last_row = ws_data.UsedRange.Rows.Count
                     last_col = ws_data.UsedRange.Columns.Count
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
-                    
-                    pivot_cache = wb.PivotCaches().Create(
-                        SourceType=1,
-                        SourceData=data_range
-                    )
+                    pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
                     ws_pivot1 = wb.Sheets.Add()
                     ws_pivot1.Name = "Pivot_Analysis"
-                    
-                    pivot_table1 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_pivot1.Range("A3"),
-                        TableName="PivotTable_ClientSummary"
-                    )
-                    
+                    pivot_table1 = pivot_cache.CreatePivotTable(TableDestination=ws_pivot1.Range("A3"), TableName="PivotTable_ClientSummary")
                     pivot_table1.PivotFields("Client").Orientation = 1
-                    
                     data_field1 = pivot_table1.PivotFields("Total_Number_of_Transactions")
                     data_field1.Orientation = 4
                     data_field1.Function = -4157
                     data_field1.NumberFormat = "#,##0"
                     data_field1.Name = "Suma de Total_Number_of_Transactions"
-                    
                     pivot_table1.TableStyle2 = "PivotStyleMedium9"
                     pivot_table1.PivotFields("Client").AutoSort(2, "Suma de Total_Number_of_Transactions")
-                    
                     ws_pivot1.Range("A1").Value = "Análisis: Total de Transacciones por Cliente"
                     ws_pivot1.Range("A1").Font.Size = 14
                     ws_pivot1.Range("A1").Font.Bold = True
                     
                     ws_pivot2 = wb.Sheets.Add()
                     ws_pivot2.Name = "Pivot_Currency_Summary"
-                    
-                    pivot_table2 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_pivot2.Range("A3"),
-                        TableName="PivotTable_CurrencySummary"
-                    )
-                    
+                    pivot_table2 = pivot_cache.CreatePivotTable(TableDestination=ws_pivot2.Range("A3"), TableName="PivotTable_CurrencySummary")
                     pivot_table2.PivotFields("Currency").Orientation = 1
-                    
                     data_field2 = pivot_table2.PivotFields("Total_Number_of_Transactions")
                     data_field2.Orientation = 4
                     data_field2.Function = -4157
                     data_field2.NumberFormat = "#,##0"
                     data_field2.Name = "Suma de Total_Number_of_Transactions"
-                    
                     pivot_table2.TableStyle2 = "PivotStyleMedium9"
                     pivot_table2.PivotFields("Currency").AutoSort(2, "Suma de Total_Number_of_Transactions")
-                    
                     ws_pivot2.Range("A1").Value = "Resumen Total por Moneda"
                     ws_pivot2.Range("A1").Font.Size = 14
                     ws_pivot2.Range("A1").Font.Bold = True
@@ -1637,7 +1627,6 @@ def generate_report(parent, option, selected_months, year):
                     print(f"   ✓ Tablas dinámicas creadas exitosamente")
                     print(f"   ✓ Hoja 1: 'Pivot_Analysis' - Total por Cliente")
                     print(f"   ✓ Hoja 2: 'Pivot_Currency_Summary' - Total por Moneda\n")
-                    
                     msg = "Reporte de conteo generado con tablas dinámicas"
                     
                 except ImportError:
@@ -1653,7 +1642,91 @@ def generate_report(parent, option, selected_months, year):
                 column_order = ['Client', 'Currency', 'BUDGET RATE', 'Country', 'Transaction', 'Total_USD']
                 output_filename = f'Compliance_Report_{year}_{"_".join([m.split()[0] for m in selected_months])}.xlsx'
                 save_with_format(df_final[column_order], output_filename, 'Compliance Q4', 'C00000')
-                msg = "Reporte de cumplimiento generado"
+                
+                # CREAR 3 TABLAS DINÁMICAS PARA OPCIÓN 4
+                print("📊 Creando tablas dinámicas para análisis de cumplimiento...")
+                try:
+                    import win32com.client
+                    
+                    abs_path = os.path.abspath(output_filename)
+                    excel = win32com.client.Dispatch("Excel.Application")
+                    excel.Visible = False
+                    excel.DisplayAlerts = False
+                    wb = excel.Workbooks.Open(abs_path)
+                    ws_data = wb.Sheets("Compliance Q4")
+                    
+                    last_row = ws_data.UsedRange.Rows.Count
+                    last_col = ws_data.UsedRange.Columns.Count
+                    data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
+                    pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
+                    
+                    # TABLA 1: Suma USD por País → desglosado por Cliente
+                    ws_p1 = wb.Sheets.Add()
+                    ws_p1.Name = "P1_USD_Pais_Cliente"
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_PaisCliente")
+                    pt1.PivotFields("Country").Orientation = 1
+                    pt1.PivotFields("Client").Orientation = 1
+                    df1 = pt1.PivotFields("Total_USD")
+                    df1.Orientation = 4
+                    df1.Function = -4157
+                    df1.NumberFormat = "#,##0.00"
+                    df1.Name = "Suma de Total_USD"
+                    pt1.TableStyle2 = "PivotStyleMedium9"
+                    pt1.PivotFields("Country").AutoSort(2, "Suma de Total_USD")
+                    ws_p1.Range("A1").Value = "1) Suma de Transferencias USD por País (desglosado por Cliente)"
+                    ws_p1.Range("A1").Font.Size = 14
+                    ws_p1.Range("A1").Font.Bold = True
+                    
+                    # TABLA 2: Conteo de transacciones por País → desglosado por Cliente
+                    ws_p2 = wb.Sheets.Add()
+                    ws_p2.Name = "P2_Count_Pais_Cliente"
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_PaisCliente")
+                    pt2.PivotFields("Country").Orientation = 1
+                    pt2.PivotFields("Client").Orientation = 1
+                    df2 = pt2.PivotFields("Currency")
+                    df2.Orientation = 4
+                    df2.Function = -4112
+                    df2.NumberFormat = "#,##0"
+                    df2.Name = "Cuenta de Total_USD"
+                    pt2.TableStyle2 = "PivotStyleMedium9"
+                    pt2.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
+                    ws_p2.Range("A1").Value = "2) Número Total de Transacciones por País (desglosado por Cliente)"
+                    ws_p2.Range("A1").Font.Size = 14
+                    ws_p2.Range("A1").Font.Bold = True
+                    
+                    # TABLA 3: Conteo por Country → desglosado por Currency
+                    ws_p3 = wb.Sheets.Add()
+                    ws_p3.Name = "P3_Count_Currency_Pais"
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Count_CurrencyPais")
+                    pt3.PivotFields("Country").Orientation = 1
+                    pt3.PivotFields("Currency").Orientation = 1
+                    df3 = pt3.PivotFields("Client")
+                    df3.Orientation = 4
+                    df3.Function = -4112
+                    df3.NumberFormat = "#,##0"
+                    df3.Name = "Cuenta de Total_USD"
+                    pt3.TableStyle2 = "PivotStyleMedium9"
+                    pt3.PivotFields("Country").AutoSort(2, "Cuenta de Total_USD")
+                    ws_p3.Range("A1").Value = "3) Número de Transferencias por Currency en cada País"
+                    ws_p3.Range("A1").Font.Size = 14
+                    ws_p3.Range("A1").Font.Bold = True
+                    
+                    wb.Save()
+                    wb.Close()
+                    excel.Quit()
+                    
+                    print(f"   ✓ 3 Tablas dinámicas creadas exitosamente")
+                    print(f"   ✓ P1: USD por País (desglosado por Cliente)")
+                    print(f"   ✓ P2: Conteo de transacciones por País y Cliente")
+                    print(f"   ✓ P3: Conteo por Currency en cada País\n")
+                    msg = "Reporte de cumplimiento generado con 3 tablas dinámicas"
+                    
+                except ImportError:
+                    print("   ⚠ win32com no disponible - generando sin tablas dinámicas")
+                    msg = "Reporte de cumplimiento generado (sin tablas dinámicas - instala pywin32)"
+                except Exception as e:
+                    print(f"   ⚠ Error al crear tablas dinámicas: {str(e)}")
+                    msg = "Reporte de cumplimiento generado (error en tablas dinámicas)"
             
             elif option == 5:
                 final_df['Market_Section'] = final_df['Client'].astype(str).str[0]
@@ -1670,136 +1743,88 @@ def generate_report(parent, option, selected_months, year):
                     import win32com.client
                     
                     abs_path = os.path.abspath(output_filename)
-                    
                     excel = win32com.client.Dispatch("Excel.Application")
                     excel.Visible = False
                     excel.DisplayAlerts = False
-                    
                     wb = excel.Workbooks.Open(abs_path)
                     ws_data = wb.Sheets("Market Analysis")
                     
                     last_row = ws_data.UsedRange.Rows.Count
                     last_col = ws_data.UsedRange.Columns.Count
                     data_range = ws_data.Range(ws_data.Cells(1, 1), ws_data.Cells(last_row, last_col))
+                    pivot_cache = wb.PivotCaches().Create(SourceType=1, SourceData=data_range)
                     
-                    pivot_cache = wb.PivotCaches().Create(
-                        SourceType=1,
-                        SourceData=data_range
-                    )
-                    
-                    # TABLA 1
                     ws_p1 = wb.Sheets.Add()
                     ws_p1.Name = "P1_USD_por_Geografia"
-                    
-                    pt1 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p1.Range("A3"),
-                        TableName="PT_USD_Geografia"
-                    )
-                    
+                    pt1 = pivot_cache.CreatePivotTable(TableDestination=ws_p1.Range("A3"), TableName="PT_USD_Geografia")
                     pt1.PivotFields("Geography").Orientation = 1
                     df1 = pt1.PivotFields("Total_USD")
                     df1.Orientation = 4
                     df1.Function = -4157
                     df1.NumberFormat = "#,##0.00"
                     df1.Name = "Suma de Total_USD"
-                    
                     pt1.TableStyle2 = "PivotStyleMedium9"
                     pt1.PivotFields("Geography").AutoSort(2, "Suma de Total_USD")
-                    
                     ws_p1.Range("A1").Value = "1) Suma Total USD por Geografía"
                     ws_p1.Range("A1").Font.Size = 14
                     ws_p1.Range("A1").Font.Bold = True
                     
-                    # TABLA 2
                     ws_p2 = wb.Sheets.Add()
                     ws_p2.Name = "P2_Count_por_Geografia"
-                    
-                    pt2 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p2.Range("A3"),
-                        TableName="PT_Count_Geografia"
-                    )
-                    
+                    pt2 = pivot_cache.CreatePivotTable(TableDestination=ws_p2.Range("A3"), TableName="PT_Count_Geografia")
                     pt2.PivotFields("Geography").Orientation = 1
                     df2 = pt2.PivotFields("Country")
                     df2.Orientation = 4
                     df2.Function = -4112
                     df2.NumberFormat = "#,##0"
                     df2.Name = "Cuenta de Country"
-                    
                     pt2.TableStyle2 = "PivotStyleMedium9"
                     pt2.PivotFields("Geography").AutoSort(2, "Cuenta de Country")
-                    
                     ws_p2.Range("A1").Value = "2) Número de Transacciones por Geografía"
                     ws_p2.Range("A1").Font.Size = 14
                     ws_p2.Range("A1").Font.Bold = True
                     
-                    # TABLA 3
                     ws_p3 = wb.Sheets.Add()
                     ws_p3.Name = "P3_USD_MarketSection_Pct"
-                    
-                    pt3 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p3.Range("A3"),
-                        TableName="PT_Market_Pct"
-                    )
-                    
+                    pt3 = pivot_cache.CreatePivotTable(TableDestination=ws_p3.Range("A3"), TableName="PT_Market_Pct")
                     pt3.PivotFields("Market_Section").Orientation = 1
-                    
                     df3 = pt3.PivotFields("Client")
-                    df3.Orientation  = 4
-                    df3.Function     = -4112
-                    df3.NumberFormat  = "#,##0"
-                    df3.Name         = "Cantidad de Registros"
-                    
+                    df3.Orientation = 4
+                    df3.Function = -4112
+                    df3.NumberFormat = "#,##0"
+                    df3.Name = "Cantidad de Registros"
                     pt3.TableStyle2 = "PivotStyleMedium9"
                     pt3.PivotFields("Market_Section").AutoSort(2, "Cantidad de Registros")
-                    
                     ws_p3.Range("A1").Value = "3) Cantidad de Registros por Market Section"
                     ws_p3.Range("A1").Font.Size = 14
                     ws_p3.Range("A1").Font.Bold = True
                     
-                    # TABLA 4
                     ws_p4 = wb.Sheets.Add()
                     ws_p4.Name = "P4_Count_MarketSection"
-                    
-                    pt4 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p4.Range("A3"),
-                        TableName="PT_Count_Market"
-                    )
-                    
+                    pt4 = pivot_cache.CreatePivotTable(TableDestination=ws_p4.Range("A3"), TableName="PT_Count_Market")
                     pt4.PivotFields("Market_Section").Orientation = 1
                     df4 = pt4.PivotFields("Total_USD")
                     df4.Orientation = 4
                     df4.Function = -4157
                     df4.NumberFormat = "#,##0.00"
                     df4.Name = "Suma de Total_USD"
-                    
                     pt4.TableStyle2 = "PivotStyleMedium9"
                     pt4.PivotFields("Market_Section").AutoSort(2, "Suma de Total_USD")
-                    
                     ws_p4.Range("A1").Value = "4) Total Transacciones por Market Section"
                     ws_p4.Range("A1").Font.Size = 14
                     ws_p4.Range("A1").Font.Bold = True
                     
-                    # TABLA 5
                     ws_p5 = wb.Sheets.Add()
                     ws_p5.Name = "P5_USD_Geografia_Paises"
-                    
-                    pt5 = pivot_cache.CreatePivotTable(
-                        TableDestination=ws_p5.Range("A3"),
-                        TableName="PT_Geografia_Paises"
-                    )
-                    
+                    pt5 = pivot_cache.CreatePivotTable(TableDestination=ws_p5.Range("A3"), TableName="PT_Geografia_Paises")
                     pt5.PivotFields("Geography").Orientation = 1
                     pt5.PivotFields("Country").Orientation = 1
-                    
                     df5 = pt5.PivotFields("Total_USD")
                     df5.Orientation = 4
                     df5.Function = -4157
                     df5.NumberFormat = "#,##0.00"
                     df5.Name = "Suma de Total_USD"
-                    
                     pt5.TableStyle2 = "PivotStyleMedium9"
-                    
                     ws_p5.Range("A1").Value = "5) Total USD por Región (desglosado por países)"
                     ws_p5.Range("A1").Font.Size = 14
                     ws_p5.Range("A1").Font.Bold = True
@@ -1814,7 +1839,6 @@ def generate_report(parent, option, selected_months, year):
                     print(f"   ✓ P3: Cantidad de Registros por Market Section")
                     print(f"   ✓ P4: Transacciones por Market Section")
                     print(f"   ✓ P5: USD por Región y Países\n")
-                    
                     msg = "Reporte estratégico generado con 5 tablas dinámicas"
                     
                 except ImportError:
@@ -1903,3 +1927,4 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = MainMenuGUI(root)
     root.mainloop()
+
